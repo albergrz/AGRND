@@ -1,0 +1,1 @@
+import{n as e,t}from"./pieza.DiTXnlZT.js";import{i as n,o as r}from"./nucleo.bd8CtntK.js";e(`c-manifiesto`,class extends t{montar({quieto:e}){if(e)return;let t=this.$(`.texto`),{chars:i}=n.create(t,{type:`words,chars`,aria:`none`});r.fromTo(i,{opacity:.16},{opacity:1,ease:`none`,duration:.4,stagger:.05,scrollTrigger:{trigger:t,start:`top 72%`,end:`bottom 58%`,scrub:.4}})}});

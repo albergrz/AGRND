@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import Escena from '../components/Escena.astro';
+import Rejilla from '../components/Rejilla.astro';
+import Marca from '../components/Marca.astro';
+import Pie from '../components/Pie.astro';
+import { marca } from '../ajustes';
+import { trabajos } from '../lib';
+
+const todos = await trabajos();
+const grandes = todos.filter((t) => t.data.destacado), resto = todos.filter((t) => !t.data.destacado);
+const oficios = [
+  { t: 'Webs de marca', d: 'Una web que solo puede ser tuya. Buscamos la idea, le damos forma y escribimos juntos lo que cuenta.' },
+  { t: 'Páginas de lanzamiento', d: 'Una sola página para presentar algo nuevo: un producto, un local, un disco. Que se entienda rápido y se recuerde.' },
+  { t: 'Webs para jugar', d: 'Preguntas, cálculos y resultados que la gente comparte con sus amigos, con tu nombre dentro.' },
+];
+---
+<Base titulo={`${marca.nombre}. ${marca.titular}`} descripcion={marca.descripcion}>
+  <Portada />
+
+  <section aria-labelledby="trabajos-t">
+    <h2 id="trabajos-t" class="oculto">Trabajos</h2>
+    {grandes.map((t, i) => <Escena trabajo={t} primera={i === 0} ultima={i === grandes.length - 1} />)}
+  </section>
+  {resto.length > 0 && <Rejilla trabajos={resto} />}
+
+  <section class="idea" aria-label="Cómo pienso una web">
+    <Marca ave="nube" linea={0.95} x={84} y={30} radio={11} cuantos={0.32} fondo={700} tramo={70} />
+    <p-idea>
+      <p class="titulo t2">Cada web empieza por una idea que se pueda contar en una frase.</p>
+      <p class="titulo t2">Una montaña que se baja. Una tela que se retuerce.</p>
+      <p class="titulo t2">Todo lo demás sale de ahí: el color, la letra y cómo se mueve.</p>
+    </p-idea>
+  </section>
+
+  <p-curva class="panel" id="que-hago">
+    <Marca cielo="tarde" linea={0.1} tramo={10} />
+    <Marca ave="nube" linea={0.9} x={130} y={20} radio={10} cuantos={0} tramo={40} />
+    <svg class="borde" viewBox="0 0 100 202" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200Q50 40 100 200V202H0Z" /></svg>
+    <section aria-labelledby="oficios-t">
+      <p-sube><h2 id="oficios-t" class="titulo t2" data-sube>¿Qué puedo hacer por ti?</h2></p-sube>
+      <p-oficios>
+        <ul>
+          {oficios.map((o, i) => (
+            <li class:list={{ abierta: i === 0 }}>
+              <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`oficio-${i}`} class="titulo t2">{o.t}</button></h3>
+              <div class="cuerpo" id={`oficio-${i}`}><p>{o.d}</p></div>
+            </li>
+          ))}
+        </ul>
+      </p-oficios>
+    </section>
+  </p-curva>
+
+  <!-- Al caer la tarde la bandada se junta antes de dormir. Aquí no hay nada que leer. -->
+  <div class="atardecer" aria-hidden="true">
+    <Marca ave="nube" top="0" linea={0.72} x={46} y={44} radio={19} tramo={55} />
+    <Marca ave="nube" top="72svh" linea={0.3} x={56} y={40} radio={22} tramo={60} />
+  </div>
+  <Pie />
+</Base>
+<style>
+  .idea { position: relative; padding: 26svh var(--margen) 34svh; }
+  p-idea { position: relative; z-index: 7; display: grid; gap: 0.95em; max-width: 21ch; font-size: clamp(2.3rem, 1.4rem + 3.2vw, 4.7rem); margin-left: clamp(0rem, 10vw, 13rem); }
+  p-idea p { line-height: 1.1; }
+
+  .panel { display: block; position: relative; z-index: 7; padding: clamp(5rem, 16svh, 11rem) var(--margen) 46svh; background: linear-gradient(var(--tarde) calc(100% - 38svh), transparent); }
+  .borde { position: absolute; left: 0; bottom: calc(100% - 2px); width: 100%; height: 202px; overflow: visible; }
+  .borde path { fill: var(--tarde); }
+  ul { margin-top: clamp(2.6rem, 9svh, 6rem); border-top: 1px solid var(--linea); }
+  li { border-bottom: 1px solid var(--linea); display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; column-gap: 3rem; padding-block: clamp(1.1rem, 2.6svh, 1.9rem); }
+  li button { text-align: left; width: 100%; min-height: 3rem; transition: color 0.5s, transform 0.8s var(--vuelo); color: #6b5248; }
+  .cuerpo { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.7s var(--vuelo), opacity 0.5s; }
+  .cuerpo p { overflow: hidden; max-width: 44ch; }
+  .abierta button { color: inherit; transform: translateX(0.18em); } .abierta .cuerpo { grid-template-rows: 1fr; opacity: 1; }
+  .atardecer { position: relative; height: 190svh; }
+  @media (max-width: 767px) { li { grid-template-columns: 1fr; } .abierta .cuerpo { margin-top: 0.7rem; } .idea { padding-block: 20svh 28svh; } p-idea { margin: 0; } }
+  @media (prefers-reduced-motion: reduce) { .atardecer { height: 60svh; } }
+</style>

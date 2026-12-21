@@ -1,0 +1,1 @@
+import{t as e}from"./director.Ddp_bb4y.js";import{n as t}from"./pieza.DiTXnlZT.js";t(`c-cabecera`,class extends HTMLElement{parar;connectedCallback(){let t=window.scrollY;this.parar=e(({scroll:e})=>{e<120?(t=e,this.classList.remove(`oculta`)):e>t+40?(t=e,this.classList.add(`oculta`)):e<t-40&&(t=e,this.classList.remove(`oculta`))})}disconnectedCallback(){this.parar?.()}});

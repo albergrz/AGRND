@@ -1,0 +1,77 @@
+---
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { captura, fuera } from '../lib';
+import Marca from './Marca.astro';
+
+interface Props { trabajo: CollectionEntry<'trabajos'>; primera?: boolean; ultima?: boolean }
+const { trabajo: { id, data }, primera = false, ultima = false } = Astro.props;
+
+// Una sola imagen que cambia de recorte en el móvil, para no descargar ni decodificar dos.
+const ancha = captura(id, 'escritorio', 1), alta = captura(id, 'movil', 1);
+const fuentes = async (src: typeof ancha, widths: number[]) =>
+  Promise.all((['avif', 'webp'] as const).map(async (format) => ({ format, srcset: (await getImage({ src, format, widths })).srcSet.attribute })));
+const [fAncha, fAlta, base] = await Promise.all([fuentes(ancha, [800, 1440]), fuentes(alta, [540, 780]), getImage({ src: ancha, width: 1440, format: 'jpg' })]);
+---
+<p-escena class="escena" id={`trabajo-${id}`}>
+  {primera
+    ? <Marca ave="abierta" top="24svh" tramo={34} />
+    : <><Marca ave="nube" top="-52svh" x={136} y={40} radio={16} cuantos={0.85} tramo={56} /><Marca ave="nube" top="60svh" x={150} y={-40} radio={10} cuantos={0} tramo={30} /></>}
+  <Marca ave="nube" top="125svh" x={-44} y={58} radio={15} cuantos={ultima ? 0 : 0.85} tramo={40} />
+  <i class="ancla" id={primera ? 'trabajos' : undefined} aria-hidden="true"></i>
+  <div class="fijo">
+    <div class="regla" aria-hidden="true"></div>
+    <div class="hilo" aria-hidden="true"></div>
+    <div class="ventana">
+      <div class="dentro">
+        <picture>
+          {fAlta.map((f) => <source media="(max-width: 767px)" type={`image/${f.format}`} srcset={f.srcset} sizes="100vw" />)}
+          {fAncha.map((f) => <source type={`image/${f.format}`} srcset={f.srcset} sizes="100vw" />)}
+          <img class="cartel" src={base.src} width={ancha.width} height={ancha.height} alt={`Portada de la web de ${data.nombre}`} decoding="async" fetchpriority="low" />
+        </picture>
+        <video muted loop playsinline preload="none" data-src={`/videos/${id}-escritorio.mp4`} data-movil={`/videos/${id}-movil.mp4`} aria-hidden="true" tabindex="-1"></video>
+      </div>
+      <a class="tapa" {...fuera(data.enlace)} aria-hidden="true" tabindex="-1"></a>
+    </div>
+    <div class="ficha">
+      <h3 class="titulo t2">{data.nombre}</h3>
+      <p class="frase">{data.frase}</p>
+      <p class="botones">
+        <a class="boton" {...fuera(data.enlace)}><span data-t="Abrir la web" aria-hidden="true"></span><b class="oculto">Abrir la web de {data.nombre}, en otra pestaña</b></a>
+        <a class="enlace" href={`/trabajos/${id}`}>Cómo es por dentro</a>
+      </p>
+    </div>
+  </div>
+</p-escena>
+<style>
+  .escena { display: block; position: relative; }
+  .fijo { padding: var(--cab) var(--margen) 3rem; }
+  .regla { position: absolute; left: var(--margen); }
+  .hilo { display: none; }
+  .ventana { position: relative; overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; }
+  .dentro, .ventana picture, .cartel, video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cartel, video { object-fit: cover; object-position: top; }
+  video { opacity: 0; transition: opacity 0.5s; } video:global(.viva) { opacity: 1; }
+  .tapa { position: absolute; inset: 0; }
+  .ficha { display: grid; grid-template-columns: auto minmax(16rem, 1fr) auto; align-items: end; gap: 0.6rem clamp(1.4rem, 3.4vw, 3.4rem); padding-top: 1.2rem; }
+  .ficha h3 { line-height: 0.9; }
+  .frase { max-width: 40ch; line-height: 1.4; }
+  .botones { display: flex; align-items: center; gap: 1.4rem; }
+
+  /* Con movimiento: la escena se queda fija mientras avanza. */
+  .ancla { position: absolute; top: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .escena { height: 330svh; }
+    :global(.js) .ancla { top: 212svh; } /* donde la web ya está abierta y con su ficha */
+    :global(.js) .fijo { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; }
+    :global(.js) .ventana { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; visibility: hidden; will-change: transform, clip-path; }
+    :global(.js) .dentro { will-change: transform; }
+    :global(.js) .hilo { display: block; position: absolute; top: 50%; left: var(--margen); right: var(--margen); height: 1.5px; background: currentColor; transform: scaleX(0); }
+    :global(.js) .ficha { position: absolute; inset: auto var(--margen) clamp(1.1rem, 2.6svh, 2rem); padding: 0; visibility: hidden; }
+  }
+
+  @media (max-width: 767px) {
+    .ventana { aspect-ratio: 9 / 14; }
+    .ficha { grid-template-columns: 1fr; gap: 0.55rem; justify-items: center; text-align: center; } .botones { margin-top: 0.4rem; }
+  }
+</style>

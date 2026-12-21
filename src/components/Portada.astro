@@ -1,0 +1,27 @@
+---
+import { marca } from '../ajustes';
+import Cable from './Cable.astro';
+import Marca from './Marca.astro';
+---
+<p-portada class="portada">
+  <Marca cielo="alba" />
+  <Marca ave="posada" grupo="portada" x={68} y={93} radio={13} cuantos={0.3} fondo={1100} />
+  <div class="letra">
+    <h1 class="titulo t1">{marca.titular}</h1>
+    <p class="entrada suave">{marca.entrada}</p>
+  </div>
+  <Cable grupo="portada" top="56svh" comba={30} caida={-26} retraso={0.2} />
+  <Cable grupo="portada" top="67svh" comba={44} caida={18} retraso={0.45} />
+  <Cable grupo="portada" top="81svh" comba={26} caida={-40} retraso={0.7} />
+  <!-- Echan a volar, se juntan y escriben el nombre. -->
+  <Marca ave="nube" top="6svh" x={50} y={46} radio={17} tramo={52} />
+  <Marca cielo="dia" top="70svh" tramo={70} />
+  <Marca ave="nombre" top="82svh" x={50} y={50} tramo={46} />
+</p-portada>
+<style>
+  .portada { display: block; position: relative; height: 215svh; }
+  .letra { position: sticky; top: 0; height: 100svh; padding: clamp(7rem, 19svh, 13rem) var(--margen) 0; display: grid; align-content: start; justify-items: center; gap: 1.3rem; text-align: center; }
+  .entrada { font-size: 1.12em; }
+  :global(.js) h1, :global(.js) .entrada { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .portada { height: 100svh; } :global(.js) h1, :global(.js) .entrada { opacity: 1; } }
+</style>

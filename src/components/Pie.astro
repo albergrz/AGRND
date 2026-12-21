@@ -1,0 +1,41 @@
+---
+import { contacto, marca } from '../ajustes';
+import Cable from './Cable.astro';
+import Marca from './Marca.astro';
+
+const vias = [
+  contacto.x && { t: 'X', href: `https://x.com/${contacto.x}` },
+  contacto.instagram && { t: 'Instagram', href: `https://www.instagram.com/${contacto.instagram}/` },
+].filter((v) => !!v);
+const hay = !!contacto.correo || vias.length > 0;
+---
+<footer id="contacto">
+  <Marca cielo="noche" top="-118svh" linea={0.1} tramo={60} />
+  <Marca ave="posada" grupo="pie" linea={0.62} x={50} y={-60} radio={14} cuantos={0} tramo={42} />
+  <p-sube class="letra">
+    <h2 class="titulo t1" data-sube>¿Hacemos la tuya?</h2>
+    <p class="entrada" data-sube>Cuéntame qué tienes entre manos, aunque sea solo una idea suelta.</p>
+    {hay && <p class="vias" data-sube>
+      {contacto.correo && <a class="boton claro" href={`mailto:${contacto.correo}`}><span data-t="Escríbeme" aria-hidden="true"></span><b class="oculto">Escríbeme a {contacto.correo}</b></a>}
+      {vias.map((v) => <a class="enlace" href={v.href} target="_blank" rel="noopener">{v.t}</a>)}
+    </p>}
+    {!hay && import.meta.env.DEV && <p class="aviso" data-sube>Falta tu contacto: rellénalo en src/ajustes.ts. Este aviso no sale en la web publicada.</p>}
+  </p-sube>
+  <i class="luna" aria-hidden="true"></i>
+  <Cable grupo="pie" top="52%" comba={34} caida={24} />
+  <Cable grupo="pie" top="60%" comba={46} caida={-18} />
+  <Cable grupo="pie" top="69%" comba={30} caida={30} />
+  <Cable grupo="pie" top="78%" comba={44} caida={-26} />
+  <p class="cierre"><span>{marca.nombre}, {new Date().getFullYear()}</span><a class="enlace" href="#contenido">Volver al amanecer</a></p>
+</footer>
+<style>
+  footer { position: relative; min-height: max(100svh, 46rem); color: var(--claro); overflow: clip; }
+  .letra { position: relative; z-index: 7; display: grid; justify-items: center; gap: 1.2rem; text-align: center; padding: 17svh var(--margen) 0; }
+  .entrada { max-width: 36ch; color: #c9d0da; font-size: 1.1em; }
+  .vias { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 0.6rem; }
+  .aviso { font-size: 0.9rem; padding: 0.6rem 1rem; border: 1px dashed currentColor; border-radius: 10px; }
+  .luna { --r: clamp(3.6rem, 7.4vw, 8rem); position: absolute; left: 73%; top: 63%; width: calc(var(--r) * 11); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; background: url('/halo.webp') center / 100% 100%; }
+  .luna::after { content: ''; position: absolute; inset: 0; margin: auto; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; background: #fbf1de; }
+  footer :global(.cable) { color: #05080f; }
+  .cierre { position: absolute; z-index: 2; inset: auto var(--margen) 1.2rem; padding-inline: 0.9rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; }
+</style>

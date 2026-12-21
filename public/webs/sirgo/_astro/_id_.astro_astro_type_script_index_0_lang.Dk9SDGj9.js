@@ -1,0 +1,1 @@
+import{n as e}from"./pieza.DDoOCj7W.js";import{r as t}from"./bolsa.CaQPGemC.js";e(`c-anadir`,class extends HTMLElement{connectedCallback(){this.querySelector(`button`).addEventListener(`click`,()=>{t(this.dataset.pieza,this.dataset.tinte),document.dispatchEvent(new CustomEvent(`bolsa:abre`))})}});
