@@ -1,0 +1,55 @@
+---
+import Boton from './Boton.astro';
+
+const oficios = [
+  { t: 'Webs de marca', d: 'Una web que solo puede ser tuya. Buscamos la idea, le damos forma y escribimos juntos lo que cuenta.', j: 'marca', a: 'Púlsala y cambia de marca', c: 'lima' },
+  { t: 'Páginas de lanzamiento', d: 'Una sola página para presentar algo nuevo: un producto, un local, un disco. Que se entienda rápido y se recuerde.', j: 'salida', a: 'Púlsalo y se lanza', c: 'menta' },
+  { t: 'Webs para jugar', d: 'Preguntas, cálculos y resultados que la gente comparte con sus amigos, con tu nombre dentro.', j: 'globo', a: 'Ínflalo hasta que reviente', c: 'verde' },
+];
+---
+<p-oficios id="que-hago">
+  <div class="fijo">
+    <div class="cabeza">
+      <h2 class="titulo t2" data-sube>¿Qué puedo<br />hacer por ti?</h2>
+      <div class="lado" data-sube><p>Estas son las tres cosas que hago. En cada una hay una miniatura para que la toques y veas de qué va.</p><Boton href="#contacto" flecha="blanco" giro={90}>Cuéntame tu idea</Boton></div>
+    </div>
+    <ul>
+      {oficios.map((o, i) => (
+        <li data-color={o.c} style={`--c:color-mix(in srgb, var(--${o.c}) 95%, var(--tinta))`}>
+          <div class="placa"></div>
+          <div class="dentro">
+            <h3 class="t3"><button type="button" data-ir={i}><i aria-hidden="true"></i>{o.t}</button></h3>
+            <div class="cuerpo"><p>{o.d}</p><p-juguete data-juego={o.j}><button type="button" class="toca" aria-label={o.a}><span class="escena" aria-hidden="true"></span></button><small aria-hidden="true">{o.a}</small></p-juguete></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</p-oficios>
+<style>
+  p-oficios { display: block; position: relative; }
+  .fijo { position: relative; background: var(--lima); padding: clamp(3.2rem, 13svh, 9rem) 0 var(--margen); }
+  .cabeza { padding-inline: var(--sangria); display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.6rem 3rem; } .lado { display: grid; gap: 1.4rem; justify-items: start; max-width: 30rem; padding-top: 0.6rem; }
+  ul { display: grid; gap: 0.7rem; padding: 3rem var(--margen) 0; }
+  /* El borde son dos formas macizas, una dentro de otra. Con «border» Chrome prepara un dibujo nuevo y da un tirón al aparecer. */
+  li { position: relative; border-radius: var(--radio); overflow: hidden; background: color-mix(in srgb, var(--tinta) calc(var(--a, 0) * 100%), var(--c)); }
+  .placa { position: absolute; inset: 2px; border-radius: calc(var(--radio) - 2px); background: color-mix(in srgb, var(--fondo, var(--c)) calc(var(--a, 0) * 100%), var(--c)); }
+  .dentro { position: relative; padding: clamp(1.4rem, 2.2vw, 2.2rem); }
+  h3 { font-weight: 620; font-stretch: 112%; } h3 button { display: flex; align-items: center; gap: 0.75em; min-height: 2.75rem; text-align: left; line-height: 1.1; } h3 i { flex: none; width: 0.85em; height: 0.85em; border-radius: 50%; background: var(--tinta); scale: calc(0.6 + 0.7 * var(--a, 0)); }
+  .cuerpo { display: grid; gap: 1.4rem; padding-top: 1rem; }
+  p-juguete { display: grid; gap: 0.6rem; justify-items: start; } small { font-size: 0.88rem; color: #3b5040; }
+  .toca { position: relative; width: 100%; height: clamp(9rem, 23svh, 14rem); border-radius: calc(var(--radio) - 0.8rem); background: var(--blanco); overflow: hidden; touch-action: manipulation; transition: scale 0.5s var(--crece); } .toca:active { scale: 0.97; }
+  .escena { position: absolute; inset: 0; display: grid; place-items: center; }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) p-oficios { height: 380svh; }
+    :global(.js) .fijo { position: sticky; top: 0; height: 100svh; min-height: 33rem; display: flex; flex-direction: column; justify-content: space-between; }
+    :global(.js) ul { display: flex; align-items: flex-end; height: 58svh; padding-top: 0; }
+    :global(.js) li { flex: 1 1 0; height: 9rem; }
+    :global(.js) .dentro { height: 100%; display: flex; flex-direction: column; } :global(.js) .cuerpo { flex: 1; min-height: 0; width: var(--ancho, 40vw); grid-template-rows: auto 1fr; opacity: calc(var(--a, 0) * 2.4 - 1.4); }
+    :global(.js) h3 { font-size: calc(clamp(1rem, 1.3vw, 1.5rem) * (1 + 0.42 * var(--a, 0))); }
+    :global(.js) .cuerpo > p { max-width: 44ch; } :global(.js) p-juguete { grid-template-rows: 1fr auto; min-height: 0; } :global(.js) .toca { height: 100%; min-height: 0; }
+  }
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) { :global(.js) h3 button { white-space: nowrap; } }
+  @media (max-width: 767px) { .cabeza { grid-template-columns: 1fr; } }
+</style>

@@ -1,18 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import Cable from '../components/Cable.astro';
-import Marca from '../components/Marca.astro';
+import Boton from '../components/Boton.astro';
 import { marca } from '../ajustes';
 ---
-<Base titulo={`Aquí no hay nada. ${marca.nombre}`} descripcion="Esta página no existe.">
+<Base titulo={`Aquí no ha crecido nada. ${marca.nombre}`} descripcion="Esta página no existe.">
   <section>
-    <Marca cielo="alba" /><Marca ave="posada" grupo="nada" cuantos={0} />
-    <h1 class="titulo t1">Aquí no hay nada</h1>
-    <p>Esta página ha volado o nunca existió.</p>
-    <a class="boton" href="/"><span data-t="Volver al inicio" aria-hidden="true"></span><b class="oculto">Volver al inicio</b></a>
-    <Cable grupo="nada" top="74%" comba={40} caida={-20} />
+    <h1 class="titulo t2">Aquí no ha crecido nada</h1>
+    <p>La dirección está mal escrita o esta página ya no existe.</p>
+    <Boton href="/">Volver al inicio</Boton>
   </section>
 </Base>
 <style>
-  section { position: relative; min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 1.3rem; text-align: center; padding: 0 var(--margen) 22svh; }
+  section { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 1.4rem; text-align: center; padding: 0 var(--sangria); }
 </style>

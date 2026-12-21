@@ -1,0 +1,18 @@
+---
+import Flecha from './Flecha.astro';
+/** Botón en dos piezas: al pasar por encima, la de la flecha crece. */
+interface Props { href: string; fuera?: boolean; tono?: 'tinta' | 'blanco'; flecha?: 'verde' | 'menta' | 'blanco'; giro?: number; [x: string]: unknown }
+const { href, fuera = false, tono = 'tinta', flecha = 'verde', giro = fuera ? -45 : 0, ...resto } = Astro.props;
+---
+<a class:list={['boton', tono]} href={href} {...fuera ? { target: '_blank', rel: 'noopener' } : {}} {...resto}><span class="t"><slot /></span><span class="f" style={`background:var(--${flecha})`}><Flecha giro={giro} /><Flecha giro={giro} /></span></a>
+<style>
+  .boton { display: inline-flex; gap: 0.35rem; font-weight: 560; line-height: 1.2; min-height: 3.3rem; }
+  .t { display: grid; align-items: center; padding: 0.4em 1.7em 0.46em; border-radius: 1rem; }
+  .tinta .t { background: var(--tinta); color: var(--blanco); } .blanco .t { background: var(--blanco); }
+  .f { position: relative; width: 3.3rem; border-radius: 1rem; display: grid; place-items: center; overflow: hidden; color: var(--tinta); transition: width 0.55s var(--crece), border-radius 0.55s var(--llega); }
+  .f :global(svg) { grid-area: 1 / 1; transition: translate 0.55s var(--llega); }
+  .f :global(svg:last-child) { translate: -3.400rem 0; }
+  .boton:hover .f, .boton:focus-visible .f { width: 5.2rem; border-radius: 1.65rem; }
+  .boton:hover .f :global(svg:first-child), .boton:focus-visible .f :global(svg:first-child) { translate: 5rem 0; }
+  .boton:hover .f :global(svg:last-child), .boton:focus-visible .f :global(svg:last-child) { translate: 0 0; }
+</style>

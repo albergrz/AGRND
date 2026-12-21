@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import { captura } from '../lib';
+
+const pasos = [
+  { t: 'Me cuentas la idea', d: 'Una frase basta. Yo pregunto hasta entender qué quieres que pase cuando alguien entre.' },
+  { t: 'Te enseño el dibujo', d: 'Ves la web antes de que exista: colores, letra y cómo se mueve. Aquí se cambia lo que haga falta.' },
+  { t: 'La programo y sale', d: 'Lo que viste, funcionando en el móvil y en el ordenador, y publicado.' },
+];
+interface Props { trabajo: string }
+const { trabajo } = Astro.props;
+---
+<p-proceso>
+  <h2 class="titulo t2" data-sube>De una frase a una web</h2>
+  <ol>
+    <li><div class="bola una" data-bola><span class="titulo">Idea</span></div></li>
+    <li><div class="bola dos" data-bola>
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g data-trazo><path pathLength="1" d="M44 47h112a8 8 0 0 1 8 8v90a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8V55a8 8 0 0 1 8-8Z" /><path pathLength="1" d="M36 63h128" /><path pathLength="1" d="M44 55h1M51 55h1M58 55h1" /><path pathLength="1" d="M48 80h44" stroke-width="7" /><path pathLength="1" d="M48 94h31" stroke-width="7" /><path pathLength="1" d="M48 110h38M48 117h30" /><path pathLength="1" d="M52 130h20a4 4 0 0 1 0 9H52a4 4 0 0 1 0-9Z" /><path pathLength="1" d="M106 78h44v62h-44ZM106 128l14-17 10 11 7-8 13 14" /><path pathLength="1" d="M119 92a4 4 0 1 0 .1 0Z" /></g>
+      </svg></div></li>
+    <li><div class="bola tres" data-bola><Picture src={captura(trabajo, 'escritorio', 1)} formats={['avif', 'webp']} widths={[900]} alt="" loading="lazy" /><video muted loop playsinline preload="none" data-src={`/videos/${trabajo}-escritorio.mp4`} aria-hidden="true" tabindex="-1"></video></div></li>
+  </ol>
+  <ol class="textos">{pasos.map((p) => <li data-sube><h3 class="t3">{p.t}</h3><p class="suave">{p.d}</p></li>)}</ol>
+</p-proceso>
+<style>
+  p-proceso { display: block; padding-inline: var(--sangria); }
+  ol { display: grid; grid-template-columns: 0.62fr 1fr 1.62fr; gap: clamp(1rem, 2.6vw, 3rem); align-items: end; margin-top: clamp(1.5rem, 4svh, 3rem); }
+  .textos { align-items: start; margin-top: 1.8rem; } .textos li { max-width: 21rem; } h3 { font-weight: 620; font-stretch: 112%; margin-bottom: 0.4rem; }
+  .bola { will-change: transform; position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: center; transform-origin: 50% 100%; }
+  .una { background: var(--verde); font-size: clamp(1.3rem, 2.7vw, 3rem); } .dos { background: var(--lima); } .tres { background: var(--menta); } svg { width: 100%; }
+  video, .tres :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } video { opacity: 0; } video:global(.viva) { opacity: 1; }
+  @media (max-width: 767px) {
+    p-proceso { display: grid; grid-template-columns: 1fr; } ol { display: contents; } ol:first-of-type li:nth-child(1), .textos li:nth-child(1) { order: 1; } ol:first-of-type li:nth-child(2), .textos li:nth-child(2) { order: 2; } ol:first-of-type li:nth-child(3), .textos li:nth-child(3) { order: 3; }
+    .una { width: 34vw; } .dos { width: 56vw; } .tres { width: 100%; } .bola { margin-top: 2.6rem; } .una { font-size: 1.6rem; } .textos li { margin-top: 1rem; max-width: none; }
+  }
+</style>

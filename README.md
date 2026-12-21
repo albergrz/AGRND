@@ -1,6 +1,8 @@
 # AGRND
 
-La web de la marca y su portafolio. Una bandada de pájaros acompaña el scroll: al principio están posados en los cables, luego echan a volar, escriben el nombre y se abren para enseñar cada trabajo. La página va del amanecer a la noche.
+La web de la marca y su portafolio. AGRND se lee como «agranda», y esa es la idea: al bajar, todo crece. La caja pequeña de la portada se hace pantalla, las webs suben por una escalera de menor a mayor y el nombre crece letra a letra. Blanco y verdes claros.
+
+El diseño anterior, el de los pájaros, sigue guardado: `git checkout v1-bandada` lo enseña y `git checkout diseno-nuevo` vuelve a este.
 
 ## Arrancar
 
@@ -44,31 +46,30 @@ frase: Una montaña que se baja con el ratón.
 fecha: 2026-12           # año y mes
 enlace: /webs/cota/      # o la dirección publicada
 nota: Marca inventada    # opcional
-destacado: true          # true: ocupa la pantalla entera al bajar. false: va a «Más trabajos»
+destacado: true          # true: sale en la portada y en la escalera. false: solo en la lista
 ---
 
 Dos o tres párrafos contando la idea. El primero sale más grande.
 ```
 
-Con muchos trabajos, deja tres o cuatro como `destacado: true` y el resto en `false`: así la portada no se hace eterna.
+La web se reparte sola según cuántos trabajos haya: con pocos, cada uno pone varias imágenes en la escalera; con ocho o más, una cada uno. En la lista salen siempre todos.
 
 ## Dónde se cambia cada cosa
 
-- `src/ajustes.ts`: el nombre de la marca, el titular y tu contacto. El nombre también es lo que escriben los pájaros, así que se actualiza solo. El contacto vacío no aparece en la web publicada; en `npm run dev` sale un aviso para que no se te olvide.
-- `src/pages/index.astro`: los textos de «Cada web empieza por…» y la lista de servicios.
-- `src/styles/global.css`: colores del cielo a cada hora, letras y márgenes.
-- `src/components/Marca.astro`: marcas invisibles repartidas por la página. Cuando el scroll llega a una, la bandada cambia de forma (`posada`, `nube`, `nombre`, `abierta`) o el cielo cambia de hora.
-- `src/scripts/bandada.ts`: cómo vuelan. La posición y la velocidad de cada pájaro las calcula la tarjeta gráfica: 9.000 en escritorio y 4.400 en móvil.
-- `src/scripts/secciones.ts`: el movimiento de cada sección: el cable que se abre como un ojo, el texto que se enciende y el panel con el borde curvo.
+- `src/ajustes.ts`: el nombre, el titular, la presentación y tu contacto. El logotipo se dibuja solo con cualquier nombre. El contacto vacío no aparece en la web publicada; en `npm run dev` sale un aviso para que no se te olvide.
+- `src/components/Oficios.astro`: los tres servicios. Sus miniaturas para jugar están en `src/scripts/juguetes.ts`.
+- `src/components/Proceso.astro`: los tres pasos de «De una frase a una web».
+- `src/styles/global.css`: los colores (arriba del todo), la letra y los márgenes. Las manchas del final usan los mismos colores.
+- `src/scripts/secciones.ts`: el movimiento de cada sección. `lupa.ts` hace crecer las letras bajo el ratón y `manchas.ts` dibuja el fondo del cierre.
 
-## Accesibilidad y equipos sin tarjeta gráfica
+## Accesibilidad
 
-Con «reducir movimiento» activado en el sistema, no hay escenas fijas ni scroll suave: los trabajos se ven como tarjetas normales y los pájaros se quedan quietos en sus cables. Si el navegador no tiene WebGL 2, la página funciona igual, sin pájaros.
+Con «reducir movimiento» activado en el sistema no hay tramos fijos ni scroll suave: todo se ve en su tamaño final. Si el navegador no tiene WebGL, el fondo del cierre es un degradado.
 
 ## Publicar
 
-Sube la carpeta `dist` a cualquier alojamiento estático gratuito (Cloudflare Pages, Netlify o Vercel). Pesa unos 48 MB porque lleva dentro las copias de Cota y Sirgo y los vídeos.
+Sube la carpeta `dist` a cualquier alojamiento estático gratuito (Cloudflare Pages, Netlify o Vercel). Pesa unos 50 MB porque lleva dentro las copias de Cota y Sirgo y los vídeos.
 
 ## Licencias
 
-Tipografías Newsreader y Hanken Grotesk (SIL Open Font License). GSAP con su licencia estándar gratuita. Astro y Lenis, MIT. La herramienta de grabación usa ffmpeg (ffmpeg-static, GPL) solo en tu ordenador; no va en la web.
+Tipografía Special Gothic (SIL Open Font License). GSAP con su licencia estándar gratuita. Astro y Lenis, MIT. La herramienta de grabación usa ffmpeg (ffmpeg-static, GPL) solo en tu ordenador; no va en la web.

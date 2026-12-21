@@ -1,0 +1,45 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Flecha from './Flecha.astro';
+import { captura } from '../lib';
+
+interface Props { trabajos: CollectionEntry<'trabajos'>[] }
+const { trabajos } = Astro.props;
+/** Con pocos trabajos, cada uno pone varias imágenes; con siete o más, basta una de cada. Se intercalan solas. */
+const cuantas = Math.min(5, Math.ceil(8 / trabajos.length));
+const orden = [1, 3, 4, 5, 2];
+let piezas = Array.from({ length: cuantas }, (_, k) => trabajos.map((t) => ({ t, n: orden[k], primera: k === 0 }))).flat();
+while (piezas.length < 8) piezas = piezas.concat(piezas.map((p) => ({ ...p, primera: false })));
+---
+<p-escalera>
+  <div class="cabeza">
+    <h2 class="titulo t2" id="trabajos-t">Webs que ya<br />han crecido</h2>
+    <div class="mandos">
+      <button type="button" data-paso="-1" aria-label="Anterior"><Flecha giro={180} /></button>
+      <button type="button" data-paso="1" aria-label="Siguiente"><Flecha /></button>
+    </div>
+  </div>
+  <div class="pista">
+    {piezas.map(({ t, n, primera }) => (
+      <a href={`/trabajos/${t.id}`} class="peldano" draggable="false" {...primera ? { 'aria-label': `${t.data.nombre}. ${t.data.tipo}` } : { tabindex: -1, 'aria-hidden': 'true' }}>
+        <div class="foto" data-foto><Picture src={captura(t.id, 'escritorio', n)} formats={['avif', 'webp']} widths={[640, 1100, 1440]} sizes="(max-width: 767px) 110vw, 58vw" alt="" loading="lazy" draggable="false" /></div>
+        <p><b>{t.data.nombre}</b><span>{t.data.tipo}</span></p>
+      </a>
+    ))}
+  </div>
+</p-escalera>
+<style>
+  p-escalera { --base: 40vw; --razon: 1.45; display: block; position: relative; isolation: isolate; overflow-x: clip; }
+  .cabeza { position: relative; z-index: 2; padding-inline: var(--sangria); display: grid; gap: 1.8rem; justify-items: start; }
+  .mandos { display: flex; gap: 0.4rem; }
+  button { width: 3.3rem; height: 3.3rem; border-radius: 1rem; background: var(--lima); display: grid; place-items: center; transition: width 0.5s var(--crece), background-color 0.3s; } button:hover { background: var(--verde); width: 4.8rem; } button:active { width: 2.9rem; }
+  .pista { position: relative; height: calc(var(--base) * 0.625 * 1.1 + 5rem); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .pista:global(.cogida) { cursor: grabbing; }
+  .peldano { position: absolute; left: 0; bottom: 6rem; width: calc(var(--base) * var(--razon)); transform-origin: 0 100%; will-change: transform; padding-right: 1vw; -webkit-user-drag: none; }
+  .foto { border-radius: 4.4vw; overflow: hidden; aspect-ratio: 1.6; background: var(--lima); } .foto :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 1s var(--llega); pointer-events: none; }
+  .peldano:hover .foto :global(img) { scale: 1.05; }
+  p { position: absolute; top: 100%; left: 2.6vw; padding-top: 1.4vw; display: flex; gap: 0.6em; font-size: max(1.95vw, 1.45rem); line-height: 1.25; white-space: nowrap; } b { font-weight: 620; font-stretch: 115%; } span { color: var(--suave); }
+  @media (min-width: 768px) { .cabeza { margin-bottom: calc(var(--base) * -0.16); } }
+  @media (max-width: 767px) { p-escalera { --base: 74vw; --razon: 1.6; } .pista { height: calc(var(--base) * 0.8 + 6.5rem); } .cabeza { margin-bottom: 1rem; } .foto { border-radius: 10vw; } p { left: 6vw; padding-top: 3.5vw; font-size: 6.4vw; } }
+  @media (prefers-reduced-motion: reduce) { .pista { height: auto; display: flex; gap: 1rem; overflow-x: auto; padding: 3rem var(--sangria) 5rem; } .cabeza { margin: 0; } .mandos { display: none; } .peldano { position: relative; bottom: 0; flex: none; width: 70vw; max-width: 40rem; } .peldano[aria-hidden] { display: none; } .foto { border-radius: 2rem; } p { font-size: 1.2rem; } }
+</style>

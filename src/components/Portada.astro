@@ -1,27 +1,79 @@
 ---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Boton from './Boton.astro';
+import Flecha from './Flecha.astro';
 import { marca } from '../ajustes';
-import Cable from './Cable.astro';
-import Marca from './Marca.astro';
+import { captura } from '../lib';
+
+interface Props { trabajos: CollectionEntry<'trabajos'>[] }
+const { trabajos } = Astro.props;
+const lineas = marca.titular;
 ---
-<p-portada class="portada">
-  <Marca cielo="alba" />
-  <Marca ave="posada" grupo="portada" x={68} y={93} radio={13} cuantos={0.3} fondo={1100} />
-  <div class="letra">
-    <h1 class="titulo t1">{marca.titular}</h1>
-    <p class="entrada suave">{marca.entrada}</p>
+<p-crece>
+  <div class="fijo">
+    <div class="hero">
+      <div class="arriba">
+        <p class="chapa" data-entra>Diseño y programación web</p>
+        <h1 class="titulo" aria-label={lineas.join(' ')}>
+          {lineas.map((l, i) => i < lineas.length - 1
+            ? <span class="linea" aria-hidden="true"><span>{l}</span></span>
+            : <span class="linea ultima" aria-hidden="true" data-lupa="0.28" data-ocupada="1">{[...l].map((c) => <span class="l">{c}</span>)}</span>)}
+        </h1>
+      </div>
+      <div class="hueco"></div>
+      <div class="lado">
+        <p class="t3" data-entra>{marca.entrada}</p>
+        <a class="mira" href="#trabajos" data-entra><i><Flecha giro={90} /></i>Mira lo que he hecho</a>
+      </div>
+    </div>
+    <div class="caja">
+      {trabajos.map((t, i) => (
+        <div class:list={['capa', { activa: i === 0 }]}>
+          <Picture src={captura(t.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[640, 1440]} sizes="(max-width: 767px) 40vw, 100vw" alt={i === 0 ? `La web de ${t.data.nombre}` : ''} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          <video muted playsinline preload="none" data-src={`/videos/${t.id}-escritorio.mp4`} data-movil={`/videos/${t.id}-movil.mp4`} aria-hidden="true" tabindex="-1"></video>
+        </div>
+      ))}
+      <div class="pies">
+        {trabajos.map((t, i) => <div class:list={['rotulo', { activa: i === 0 }]}><Boton href={`/trabajos/${t.id}`} tono="blanco">Ver {t.data.nombre}</Boton></div>)}
+      </div>
+    </div>
   </div>
-  <Cable grupo="portada" top="56svh" comba={30} caida={-26} retraso={0.2} />
-  <Cable grupo="portada" top="67svh" comba={44} caida={18} retraso={0.45} />
-  <Cable grupo="portada" top="81svh" comba={26} caida={-40} retraso={0.7} />
-  <!-- Echan a volar, se juntan y escriben el nombre. -->
-  <Marca ave="nube" top="6svh" x={50} y={46} radio={17} tramo={52} />
-  <Marca cielo="dia" top="70svh" tramo={70} />
-  <Marca ave="nombre" top="82svh" x={50} y={50} tramo={46} />
-</p-portada>
+</p-crece>
 <style>
-  .portada { display: block; position: relative; height: 215svh; }
-  .letra { position: sticky; top: 0; height: 100svh; padding: clamp(7rem, 19svh, 13rem) var(--margen) 0; display: grid; align-content: start; justify-items: center; gap: 1.3rem; text-align: center; }
-  .entrada { font-size: 1.12em; }
-  :global(.js) h1, :global(.js) .entrada { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .portada { height: 100svh; } :global(.js) h1, :global(.js) .entrada { opacity: 1; } }
+  p-crece { display: block; position: relative; }
+  .hero { display: grid; grid-template: auto 1fr / minmax(26vw, 30vw) 1fr; column-gap: clamp(2rem, 9vw, 12rem); padding: clamp(6.4rem, 15svh, 9.5rem) var(--sangria) 0; }
+  .arriba { grid-column: 1 / -1; }
+  h1 { display: flex; flex-wrap: wrap; column-gap: 0.24em; margin-top: 0.14em; font-size: min(9.1vw, 17.5svh); line-height: 0.98; letter-spacing: -0.045em; }
+  .linea { display: block; overflow: clip; overflow-clip-margin: 0.1em; padding-bottom: 0.12em; margin-bottom: -0.12em; } .linea > span { display: block; }
+  .linea:first-child:not(.ultima) { width: 100%; }
+  .linea.ultima { overflow: visible; display: flex; } .linea.ultima .l { transform-origin: 50% 82%; }
+  .hueco { margin-top: clamp(1.4rem, 5svh, 3.4rem); width: 100%; aspect-ratio: 1.63; align-self: start; }
+  .lado { margin-top: clamp(1.4rem, 5svh, 3.4rem); max-width: 31rem; display: grid; gap: 1.5rem; align-content: start; }
+  .lado p { font-weight: 480; font-stretch: 108%; line-height: 1.3; letter-spacing: -0.012em; }
+  .mira { display: inline-flex; align-items: center; gap: 0.8rem; font-weight: 560; justify-self: start; }
+  .mira i { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--verde); transition: scale 0.6s var(--crece); } .mira:hover i { scale: 1.35; }
+
+  .caja { overflow: hidden; background: var(--lima); border-radius: var(--radio); }
+  .capa { position: absolute; inset: 0; visibility: hidden; } .capa.activa { visibility: visible; }
+  .capa :global(picture), .capa :global(img), video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  video { opacity: 0; } video:global(.viva) { opacity: 1; }
+  .pies { position: absolute; z-index: 9; left: clamp(1rem, 2.4vw, 2.4rem); bottom: clamp(1rem, 2.4vw, 2.4rem); display: grid; }
+  .rotulo { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 1rem; transition: opacity 0.4s, translate 0.6s var(--llega), visibility 0s 0.4s; justify-self: start; }
+  .rotulo:global(.activa) { visibility: visible; opacity: 1; translate: 0; transition-delay: 0s; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) p-crece { height: 235svh; }
+    :global(.js) .fijo { position: sticky; top: 0; height: 100svh; overflow: clip; }
+    :global(.js) .caja { position: absolute; inset: var(--margen); visibility: hidden; transform-origin: 0 0; }
+    :global(.js) .pies { opacity: 0; }
+    :global(.js) h1 .linea > span, :global(.js) [data-entra] { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hueco { display: none; } .hero { grid-template-columns: 1fr; } .caja { position: relative; margin: 3rem var(--margen) 0; aspect-ratio: 1.6; } }
+
+  @media (max-width: 767px) {
+    .hero { grid-template-columns: 1fr 33vw; column-gap: 1.2rem; padding-top: 6.2rem; }
+    h1 { display: block; font-size: min(19.6vw, 13.5svh); }
+    .hueco { order: 2; } .lado { gap: 1.1rem; }
+  }
 </style>

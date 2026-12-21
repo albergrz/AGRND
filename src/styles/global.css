@@ -1,67 +1,59 @@
-@font-face { font-family: 'Newsreader Variable'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2') format('woff2-variations'); }
-@font-face { font-family: 'Hanken Grotesk Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Special Gothic Variable'; font-style: normal; font-display: swap; font-weight: 400 700; font-stretch: 75% 125%; src: url('@fontsource-variable/special-gothic/files/special-gothic-latin-standard-normal.woff2') format('woff2-variations'); }
 
 :root {
-  --tinta: #22303b; --tinta-suave: #56636e; --claro: #f4f5f6;
-  --tarde: #f2b48f; --noche: #131b2a;
-  --titulo: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-  --texto: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --margen: clamp(1.15rem, 8.4vw, 9rem);
-  --linea: color-mix(in srgb, currentColor 22%, transparent);
-  --vuelo: cubic-bezier(0.2, 0.9, 0.2, 1);
-  --cab: 4.5rem;
+  --blanco: #ffffff; --brote: #f1f9e8; --lima: #dff7c2; --verde: #bdf09a; --menta: #c6f3d6;
+  --tinta: #14281a; --suave: #536558; --linea: #cfdcc8;
+  --letra: 'Special Gothic Variable', 'Arial Nova', Arial, sans-serif;
+  --margen: clamp(0.65rem, 1.4vw, 1.5rem);          /* lo que separa los bloques del borde */
+  --sangria: clamp(1.15rem, 7.6vw, 9rem);           /* donde empieza el texto */
+  --radio: clamp(1.7rem, 3.2vw, 3.2rem);
+  --crece: cubic-bezier(0.2, 1.25, 0.3, 1);
+  --llega: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { font: 400 clamp(1rem, 0.96rem + 0.2vw, 1.16rem) / 1.55 var(--texto); color: var(--tinta); background: var(--claro); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+html { font: 430 clamp(1rem, 0.95rem + 0.22vw, 1.18rem) / 1.5 var(--letra); color: var(--tinta); background: var(--blanco); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 html.lenis { height: auto; } .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { overflow-x: clip; min-height: 100svh; }
 img, video, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 ul, ol { list-style: none; padding: 0; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button, textarea { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+button { cursor: pointer; }
 h1, h2, h3, p { text-wrap: pretty; }
-::selection { background: var(--tinta); color: var(--claro); }
+::selection { background: var(--verde); }
 [tabindex='-1']:focus { outline: none; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 3px; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; border-radius: 10px; }
 
-.titulo { font-family: var(--titulo); font-weight: 340; font-optical-sizing: auto; font-variation-settings: 'opsz' 72; line-height: 1.02; letter-spacing: -0.028em; text-wrap: balance; }
-.t1 { font-size: clamp(2.9rem, 1.4rem + 5.4vw, 6.6rem); }
-.t2 { font-size: clamp(2.3rem, 1.4rem + 3.2vw, 4.7rem); }
-.t3 { font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.7rem); line-height: 1.16; letter-spacing: -0.02em; }
-.suave { color: var(--tinta-suave); }
+.titulo { font-weight: 620; font-stretch: 125%; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.t1 { font-size: clamp(3.2rem, 9vw, 10.4rem); line-height: 0.96; letter-spacing: -0.045em; }
+.t2 { font-size: clamp(2.05rem, 1.1rem + 3.5vw, 4.7rem); }
+.t3 { font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.9rem); line-height: 1.15; letter-spacing: -0.02em; }
+.suave { color: var(--suave); }
+.chapa { display: inline-block; padding: 0.42em 1.1em 0.46em; border-radius: 0.8em; background: var(--verde); font-weight: 560; font-size: 0.9rem; line-height: 1.25; }
 
-/* Cielo: cuatro capas quietas; solo cambia su opacidad. */
-#cielo { position: fixed; inset: 0; z-index: -2; height: 100lvh; }
-#cielo i { position: absolute; inset: 0; opacity: 0; will-change: opacity; } /* pintadas de antemano: la primera vez que aparecen no hay tirón */
-#cielo [data-hora='alba'] { opacity: 1; background: linear-gradient(#f4f5f6 0 34%, #f6f1ee 62%, #fbdfcd 100%); }
-#cielo [data-hora='dia'] { background: linear-gradient(#e9f0f4, #f4f6f6 70%); }
-#cielo [data-hora='tarde'] { background: linear-gradient(#b7c3cd 0%, #dccbc3 34%, #f2b48f 74%, #ee9a78 100%); }
-#cielo [data-hora='noche'] { background: linear-gradient(#111929 0%, #1c2942 40%, #475678 76%, #8f8398 100%); }
-#bandada { position: fixed; inset: 0; z-index: 6; width: 100%; height: 100lvh; pointer-events: none; }
-
-/* Dos postes fijos a los lados, de los que cuelga todo. */
-.postes { position: fixed; inset: 0 var(--margen); z-index: -1; border-inline: 1px solid var(--linea); pointer-events: none; transition: color 0.6s; }
-.de-noche .postes { color: var(--claro); }
-
-[data-marca] { position: absolute; left: 0; width: 1px; height: 1px; visibility: hidden; pointer-events: none; }
-
-.boton { display: inline-flex; align-items: center; gap: 0.6em; min-height: 3rem; padding: 0.55em 1.35em; border-radius: 99px; background: var(--tinta); color: var(--claro); font-weight: 520; line-height: 1.2; overflow: hidden; }
-.boton span { display: block; overflow: hidden; height: 1.3em; line-height: 1.3; }
-.boton span::before, .boton span::after { content: attr(data-t); display: block; transition: transform 0.7s var(--vuelo); }
-.boton:hover span::before, .boton:hover span::after, .boton:focus-visible span::before, .boton:focus-visible span::after { transform: translateY(-100%); }
-.boton.claro { background: var(--claro); color: var(--noche); }
-/* Subrayado con una línea maciza: un degradado obligaría a Chrome a preparar otro tipo de dibujo y daría un tirón la primera vez. */
-.enlace { position: relative; display: inline-block; padding-block: 0.35em; }
-.enlace::after { content: ''; position: absolute; inset: auto 0 0.25em; height: 1px; background: currentColor; transform-origin: right; transition: transform 0.6s var(--vuelo); }
-.enlace:hover::after { transform: scaleX(0); }
+/* Subrayado que se encoge y vuelve a crecer. */
+.enlace { position: relative; display: inline-block; padding-block: 0.3em; font-weight: 560; }
+.enlace::after { content: ''; position: absolute; inset: auto 0 0.2em; height: 2px; border-radius: 2px; background: currentColor; transform-origin: left; transition: transform 0.5s var(--llega); }
+.enlace:hover::after { transform: scaleX(0.25); }
 
 .js [data-sube] { opacity: 0; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cambio de página: la nueva crece en círculo desde donde has pulsado. Si pulsas una imagen, crece la imagen. */
+::view-transition-old(root) { animation: 0.9s linear both quieta; z-index: 0; }
+::view-transition-new(root) { animation: 0.9s cubic-bezier(0.7, 0, 0.2, 1) both circulo; z-index: 1; }
+.con-foto::view-transition-old(root) { animation: 0.3s linear both sale; }
+.con-foto::view-transition-new(root) { animation: 0.5s 0.15s linear both entra; }
+::view-transition-group(foto) { animation-duration: 0.85s; animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1); z-index: 5; }
+::view-transition-old(foto), ::view-transition-new(foto) { height: 100%; width: 100%; object-fit: cover; object-position: top; border-radius: var(--radio); }
+@keyframes quieta { to { opacity: 1; } }
+@keyframes circulo { from { clip-path: circle(0 at var(--px, 50%) var(--py, 50%)); } to { clip-path: circle(150vmax at var(--px, 50%) var(--py, 50%)); } }
+@keyframes sale { to { opacity: 0; } }
+@keyframes entra { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
   .js [data-sube] { opacity: 1; }
 }
-
-.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

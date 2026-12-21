@@ -1,10 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import letraTitulo from '@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2?url';
-import letraTexto from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import letra from '@fontsource-variable/special-gothic/files/special-gothic-latin-standard-normal.woff2?url';
 import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
-import { marca } from '../ajustes';
 
 interface Props { titulo: string; descripcion: string }
 const { titulo, descripcion } = Astro.props;
@@ -20,34 +18,24 @@ const { titulo, descripcion } = Astro.props;
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
-    <meta name="theme-color" content="#f4f5f6" />
-    <link rel="preload" href={letraTitulo} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={letraTexto} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href={letra} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>document.documentElement.classList.add('js')</script>
     <ClientRouter />
   </head>
   <body>
     <a href="#contenido" class="salto">Saltar al contenido</a>
-    <div id="cielo" aria-hidden="true" transition:persist="cielo" transition:animate="none"><i data-hora="alba"></i><i data-hora="dia"></i><i data-hora="tarde"></i><i data-hora="noche"></i></div>
-    <div class="postes" aria-hidden="true"></div>
     <Cabecera />
     <main id="contenido"><slot /></main>
-    <canvas id="bandada" aria-hidden="true" data-nombre={marca.nombre} transition:persist="bandada" transition:animate="none"></canvas>
     <script>
-      import { conectarBandada, iniciarDirector } from '../scripts/director';
-      import { Bandada } from '../scripts/bandada';
+      import { iniciarNavegacion } from '../scripts/navegacion';
       import '../scripts/secciones';
-
-      iniciarDirector();
-      const lienzo = document.querySelector<HTMLCanvasElement>('#bandada')!;
-      // El nombre se dibuja con la letra de la casa, así que hay que esperarla.
-      document.fonts.load('800 40px "Newsreader Variable"', lienzo.dataset.nombre).finally(() => {
-        try { conectarBandada(new Bandada(lienzo, lienzo.dataset.nombre!)); } catch (e) { console.warn('Sin bandada:', e); }
-      });
+      import '../scripts/juguetes';
+      iniciarNavegacion();
     </script>
     <style>
-      .salto { position: fixed; z-index: 20; top: 0.5rem; left: 0.5rem; padding: 0.6rem 1rem; border-radius: 99px; background: var(--tinta); color: var(--claro); transform: translateY(-200%); }
+      .salto { position: fixed; z-index: 20; top: 0.5rem; left: 0.5rem; padding: 0.6rem 1rem; border-radius: 1rem; background: var(--tinta); color: var(--blanco); transform: translateY(-200%); }
       .salto:focus { transform: none; }
     </style>
   </body>

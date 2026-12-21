@@ -2,11 +2,11 @@
 import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Cable from '../../components/Cable.astro';
-import Marca from '../../components/Marca.astro';
+import Boton from '../../components/Boton.astro';
+import Flecha from '../../components/Flecha.astro';
 import Pie from '../../components/Pie.astro';
 import { marca } from '../../ajustes';
-import { captura, cuando, fuera, trabajos } from '../../lib';
+import { captura, cuando, trabajos } from '../../lib';
 
 export async function getStaticPaths() {
   const t = await trabajos();
@@ -19,51 +19,52 @@ const { Content } = await render(trabajo);
 <Base titulo={`${data.nombre}. ${marca.nombre}`} descripcion={data.frase}>
   <article>
     <header>
-      <Marca cielo="dia" />
-      <Marca ave="posada" grupo="ficha" x={50} y={-60} cuantos={0} />
-      <p-sube>
-        <h1 class="titulo t1" data-sube>{data.nombre}</h1>
-        <p class="titulo t3 frase" data-sube>{data.frase}</p>
-        <p class="datos" data-sube><a class="boton" {...fuera(data.enlace)}><span data-t="Abrir la web" aria-hidden="true"></span><b class="oculto">Abrir la web de {data.nombre}, en otra pestaña</b></a><span class="suave">{[data.tipo, data.nota, cuando(data.fecha)].filter(Boolean).join(', ')}</span></p>
+      <h1 class="titulo" aria-label={data.nombre} data-lupa="0.28" style={`--n:${Math.max(4, data.nombre.length)}`}><p-nombre aria-hidden="true">{[...data.nombre].map((c) => <span class="l">{c}</span>)}</p-nombre></h1>
+      <p-sube class="lado">
+        <p class="t3" data-sube>{data.frase}</p>
+        <p class="datos" data-sube>{[data.tipo, data.nota, cuando(data.fecha)].filter(Boolean).map((d) => <span class="chapa">{d}</span>)}</p>
+        <div data-sube><Boton href={data.enlace} fuera>Abrir la web<span class="oculto"> de {data.nombre}, en otra pestaña</span></Boton></div>
       </p-sube>
-      <Cable grupo="ficha" top="calc(100% - 4.4rem)" comba={30} caida={-14} />
     </header>
 
-    <p-ritmo class="cuerpo">
-      <Marca ave="nube" linea={0.55} x={130} y={10} cuantos={0} tramo={35} />
-      <div class="grande">
-        <Picture src={captura(id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[800, 1440]} sizes="(max-width: 767px) 94vw, 84vw" alt={`Portada de la web de ${data.nombre}`} loading="eager" />
+    <p-galeria>
+      <div class="grande" data-llegada data-foto>
+        <Picture src={captura(id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[800, 1440]} sizes="98vw" alt={`Portada de la web de ${data.nombre}`} loading="eager" />
         <video muted loop playsinline preload="none" data-src={`/videos/${id}-escritorio.mp4`} aria-hidden="true" tabindex="-1"></video>
       </div>
       <div class="texto"><Content /></div>
       <div class="muestras">
-        <figure class="a"><div data-ritmo="0.02"><Picture src={captura(id, 'escritorio', 2)} formats={['avif', 'webp']} widths={[700, 1200]} sizes="(max-width: 767px) 94vw, 50vw" alt={`Otra parte de la web de ${data.nombre}`} loading="lazy" /></div></figure>
-        <figure class="b"><div data-ritmo="0.11"><div class="telefono"><Picture src={captura(id, 'movil', 1)} formats={['avif', 'webp']} widths={[390, 600]} sizes="(max-width: 767px) 60vw, 22vw" alt={`${data.nombre} en el móvil`} loading="lazy" /><video muted loop playsinline preload="none" data-src={`/videos/${id}-movil.mp4`} aria-hidden="true" tabindex="-1"></video></div></div></figure>
-        <figure class="c"><div data-ritmo="0.06"><Picture src={captura(id, 'escritorio', 4)} formats={['avif', 'webp']} widths={[700, 1200]} sizes="(max-width: 767px) 94vw, 50vw" alt={`Otra parte de la web de ${data.nombre}`} loading="lazy" /></div></figure>
+        <figure class="a" data-crece="0 100%"><Picture src={captura(id, 'escritorio', 3)} formats={['avif', 'webp']} widths={[700, 1200]} sizes="(max-width: 767px) 96vw, 64vw" alt={`Otra parte de la web de ${data.nombre}`} loading="lazy" /></figure>
+        <figure class="b" data-crece="100% 100%"><Picture src={captura(id, 'movil', 1)} formats={['avif', 'webp']} widths={[390, 700]} sizes="(max-width: 767px) 96vw, 33vw" alt={`${data.nombre} en el móvil`} loading="lazy" /><video muted loop playsinline preload="none" data-src={`/videos/${id}-movil.mp4`} aria-hidden="true" tabindex="-1"></video></figure>
+        <figure class="c" data-crece="0 0"><Picture src={captura(id, 'escritorio', 4)} formats={['avif', 'webp']} widths={[700, 1200]} sizes="(max-width: 767px) 96vw, 64vw" alt={`Otra parte de la web de ${data.nombre}`} loading="lazy" /></figure>
       </div>
-    </p-ritmo>
+    </p-galeria>
 
-    {siguiente && <a class="siguiente" href={`/trabajos/${siguiente.id}`}><span class="suave">El siguiente</span><span class="titulo t1">{siguiente.data.nombre}</span></a>}
+    {siguiente && <a class="siguiente" href={`/trabajos/${siguiente.id}`}>
+      <div class="s-texto"><span class="t3">El siguiente</span><span class="titulo t1">{siguiente.data.nombre}</span></div>
+      <div class="s-foto" data-foto><Picture src={captura(siguiente.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[700, 1200]} sizes="50vw" alt="" loading="lazy" /></div>
+      <i aria-hidden="true"><Flecha /></i>
+    </a>}
   </article>
-  <div class="tarde" aria-hidden="true"><Marca cielo="tarde" top="-20svh" linea={0.8} tramo={40} /><Marca ave="nube" linea={0.8} x={50} y={42} radio={18} tramo={50} /></div>
   <Pie />
 </Base>
 <style>
-  header { position: relative; padding: clamp(7.5rem, 19svh, 12rem) var(--margen) 9.5rem; }
-  p-sube { display: grid; gap: 1.2rem; padding-inline: 0.9rem; } .frase { max-width: 30ch; }
-  .datos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.6rem; margin-top: 0.6rem; }
-  .cuerpo { display: block; position: relative; padding-inline: var(--margen); }
-  .grande { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; }
-  .grande :global(img), video { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  video { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.5s; } video:global(.viva) { opacity: 1; }
-  .texto { display: grid; gap: 1.2em; max-width: 38rem; margin: clamp(5rem, 18svh, 11rem) 0 clamp(5rem, 18svh, 11rem) clamp(0rem, 14vw, 18rem); font-size: 1.18em; line-height: 1.6; }
-  .texto :global(p:first-child) { font: 360 clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem)/1.25 var(--titulo); letter-spacing: -0.015em; }
-  .muestras { display: grid; grid-template-columns: repeat(12, 1fr); row-gap: 12svh; }
-  figure :global(img) { width: 100%; height: auto; border-radius: 10px; }
-  .a { grid-column: 1 / 8; } .b { grid-column: 9 / 13; grid-row: 1 / 3; margin-top: 16svh; } .c { grid-column: 2 / 8; }
-  .telefono { position: relative; overflow: hidden; border-radius: clamp(20px, 2.4vw, 36px); border: 6px solid var(--tinta); } .telefono :global(img) { border-radius: 0; }
-  .siguiente { display: grid; gap: 0.6rem; margin-top: 26svh; padding: 0 calc(var(--margen) + 0.9rem); } .siguiente .titulo { transition: transform 0.9s var(--vuelo); } .siguiente:hover .titulo { transform: translateX(0.2em); }
-  .tarde { position: relative; height: 175svh; }
-  @media (max-width: 767px) { p-sube { padding: 0; } .texto { margin-inline: 0; } .a, .c { grid-column: 1 / -1; } .b { grid-column: 3 / 11; grid-row: auto; margin: 0; } .siguiente { padding-inline: var(--margen); } }
-  @media (prefers-reduced-motion: reduce) { .tarde { height: 40svh; } }
+  header { padding: clamp(6.6rem, 16svh, 10rem) var(--sangria) clamp(2.4rem, 7svh, 5rem); display: grid; grid-template-columns: 1fr minmax(20rem, 0.55fr); gap: 1.6rem 3rem; align-items: end; }
+  h1 { font-size: min(calc(57vw / (var(--n) * 0.66)), 40svh); letter-spacing: -0.055em; line-height: 0.86; margin-left: -0.05em; } p-nombre { display: flex; } .l { transform-origin: 50% 85%; } :global(.js) .l { opacity: 0; }
+  .lado { display: grid; gap: 1.3rem; justify-items: start; padding-bottom: 0.6rem; } .lado .t3 { font-weight: 520; font-stretch: 108%; line-height: 1.25; } .datos { display: flex; flex-wrap: wrap; gap: 0.4rem; } .datos .chapa { background: var(--lima); }
+  p-galeria { display: block; padding-inline: var(--margen); }
+  .grande { position: relative; aspect-ratio: 16 / 10; max-height: calc(100svh - 2 * var(--margen)); width: 100%; border-radius: var(--radio); overflow: hidden; background: var(--lima); }
+  .grande :global(img), video, figure :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; } video:global(.viva) { opacity: 1; }
+  .texto { display: grid; gap: 1.2em; max-width: 44rem; margin: clamp(5rem, 17svh, 10rem) 0 clamp(5rem, 17svh, 10rem) clamp(0rem, 27vw, 32rem); font-size: 1.12em; line-height: 1.55; padding-inline: calc(var(--sangria) - var(--margen)) 1rem; }
+  .texto :global(p:first-child) { font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.4rem); font-weight: 560; font-stretch: 115%; line-height: 1.16; letter-spacing: -0.02em; }
+  .muestras { display: grid; grid-template-columns: 1.85fr 1fr; gap: 0.7rem; }
+  figure { will-change: transform; position: relative; border-radius: var(--radio); overflow: hidden; background: var(--lima); } .a, .c { aspect-ratio: 1.6; } .b { grid-column: 2; grid-row: 1 / 3; }
+  .siguiente { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; margin: clamp(5rem, 17svh, 10rem) var(--margen) 0.7rem; min-height: 26rem; border-radius: var(--radio); background: var(--lima); overflow: hidden; }
+  .s-texto { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding: clamp(1.6rem, 3.4vw, 3.6rem); } .s-texto .t3 { font-weight: 560; }
+  .s-foto { align-self: end; aspect-ratio: 1.6; width: 78%; justify-self: end; border-radius: var(--radio) 0 0 0; overflow: hidden; transition: width 0.8s var(--llega); } .s-foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .siguiente i { position: absolute; top: clamp(1.4rem, 3vw, 3rem); right: clamp(1.4rem, 3vw, 3rem); width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--verde); display: grid; place-items: center; transition: scale 0.6s var(--crece); }
+  .siguiente:hover .s-foto, .siguiente:focus-visible .s-foto { width: 100%; } .siguiente:hover i { scale: 1.3; }
+  @media (max-width: 767px) { header { grid-template-columns: 1fr; } h1 { font-size: calc(90vw / (var(--n) * 0.69)); } .texto { margin-left: 0; padding-inline: calc(var(--sangria) - var(--margen)); } .muestras { grid-template-columns: 1fr; } .b { grid-column: 1; grid-row: auto; aspect-ratio: 0.6; } .siguiente { grid-template-columns: 1fr; } .s-foto { width: 90%; } .siguiente .t1 { font-size: 20vw; } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .l { opacity: 1; } }
 </style>

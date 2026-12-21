@@ -20,8 +20,10 @@ export abstract class Pieza extends HTMLElement {
   }
 
   disconnectedCallback() {
-    this.#medios?.revert();
+    // Se suelta antes de deshacer: GSAP reengancha un instante el elemento para medirlo y volvería a entrar aquí.
+    const medios = this.#medios;
     this.#medios = undefined;
+    medios?.revert();
   }
 
   $<T extends Element = HTMLElement>(s: string) { return this.querySelector<T>(s)!; }

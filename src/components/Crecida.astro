@@ -1,0 +1,11 @@
+---
+/** El logotipo: cada letra es mayor que la anterior. Vale para cualquier nombre. */
+interface Props { texto: string; desde?: number; clase?: string }
+const { texto, desde = 0.5, clase = '' } = Astro.props;
+const letras = [...texto];
+---
+<span class:list={['crecida', clase]} aria-hidden="true">{letras.map((l, i) => <span class="l" style={`font-size:${(desde + (1 - desde) * (letras.length > 1 ? i / (letras.length - 1) : 1)).toFixed(3)}em`}>{l}</span>)}</span>
+<style>
+  .crecida { display: inline-flex; align-items: baseline; font-weight: 700; font-stretch: 125%; line-height: 0.76; letter-spacing: -0.03em; white-space: nowrap; }
+  .l { display: block; transform-origin: 50% 88%; }
+</style>

@@ -1,0 +1,30 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Boton from './Boton.astro';
+import { captura } from '../lib';
+
+interface Props { trabajos: CollectionEntry<'trabajos'>[] }
+---
+<p-lista>
+  <ul>
+    {Astro.props.trabajos.map((t) => (
+      <li data-ficha>
+        <div class="foto" data-foto><Picture src={captura(t.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[640]} sizes="20rem" alt="" loading="lazy" /></div>
+        <h3 class="titulo"><a href={`/trabajos/${t.id}`}>{t.data.nombre}</a></h3>
+        <p><b>{t.data.tipo}</b><span class="suave">{t.data.frase}</span></p>
+        <div class="abrir"><Boton href={t.data.enlace} fuera flecha="blanco">Abrir<span class="oculto"> la web de {t.data.nombre}, en otra pestaña</span></Boton></div>
+      </li>
+    ))}
+  </ul>
+</p-lista>
+<style>
+  ul { display: grid; gap: 0.7rem; padding-inline: var(--margen); }
+  li { will-change: transform; position: relative; display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.6rem); min-height: 8.4rem; padding: 1rem clamp(1rem, 2.2vw, 2.4rem) 1rem 1rem; border-radius: var(--radio); background: var(--brote); transition: background-color 0.5s, min-height 0.7s var(--llega); }
+  .foto { flex: none; width: 10.2rem; height: 6.4rem; border-radius: calc(var(--radio) - 0.9rem); overflow: hidden; transition: width 0.7s var(--llega), height 0.7s var(--llega); } .foto :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  h3 { font-size: clamp(2rem, 4.2vw, 4.6rem); flex: none; min-width: 3.1em; transition: translate 0.7s var(--llega); } h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radio); } h3 a:focus-visible { outline: none; } h3 a:focus-visible::after { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  p { display: grid; max-width: 36ch; line-height: 1.4; } b { font-weight: 600; }
+  .abrir { position: relative; z-index: 1; margin-left: auto; }
+  @media (hover: hover) and (min-width: 768px) { li:hover, li:focus-within { background: var(--verde); min-height: 14.4rem; } li:hover .suave, li:focus-within .suave { color: var(--tinta); } li:hover .foto, li:focus-within .foto { width: 19.5rem; height: 12.4rem; } }
+  @media (max-width: 767px) { li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; padding: 0.8rem 0.8rem 1.2rem; } .foto { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 1.6; } h3, p { padding-left: 0.5rem; } h3 { font-size: 2.6rem; } p { grid-column: 1 / -1; order: 3; } }
+</style>
