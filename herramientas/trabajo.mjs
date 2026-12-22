@@ -1,10 +1,11 @@
 /**
  * Añade o actualiza un trabajo del portafolio.
  *
- *   npm run trabajo -- <nombre-corto> <carpeta o enlace> [--hasta 0.5] [--segundos 10] [--solo web|escritorio|movil]
+ *   npm run trabajo -- <nombre-corto> <carpeta o enlace> [--hasta 0.5] [--segundos 10] [--consulta arrancado] [--solo web|escritorio|movil]
  *
  * Con una carpeta: compila la web (si hace falta), la copia en public/webs/<nombre-corto>
  * y la graba. Con un enlace: solo la graba, porque ya está publicada.
+ * --consulta añade algo a la dirección al grabar (?arrancado), por si la web tiene una puerta de entrada.
  * La primera vez crea también src/trabajos/<nombre-corto>.md para que escribas los textos.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -23,6 +24,7 @@ const opcion = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : 
 const hasta = Number(opcion('hasta', '1'));
 const desde = Number(opcion('desde', '0'));
 const segundos = Number(opcion('segundos', '10'));
+const consulta = opcion('consulta', '');
 const solo = opcion('solo', '');
 const [slug, origen] = args;
 
@@ -81,7 +83,11 @@ function servir() {
     let p = path.join(raiz, 'public', decodeURIComponent(new URL(q.url, 'http://x').pathname));
     if (existsSync(p) && statSync(p).isDirectory()) p = path.join(p, 'index.html');
     if (!existsSync(p)) { r.writeHead(404).end(); return; }
-    r.writeHead(200, { 'content-type': TIPOS[path.extname(p).slice(1)] ?? 'application/octet-stream' }).end(await readFile(p));
+    const tipo = { 'content-type': TIPOS[path.extname(p).slice(1)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' }, todo = await readFile(p);
+    const trozo = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? '');   // los vídeos se piden a trozos
+    if (!trozo) { r.writeHead(200, tipo).end(todo); return; }
+    const i = Number(trozo[1]), j = Math.min(todo.length - 1, trozo[2] ? Number(trozo[2]) : Infinity);
+    r.writeHead(206, { ...tipo, 'content-range': `bytes ${i}-${j}/${todo.length}` }).end(todo.subarray(i, j + 1));
   });
   return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok(s)));
 }
@@ -105,6 +111,13 @@ const reloj = () => {
     for (const a of document.getAnimations()) { try { if (a.playState === 'running') a.pause(); if (a.playState === 'paused' && a.currentTime !== null) { a.currentTime += ms; const fin = a.effect?.getComputedTiming().endTime; if (Number(a.currentTime) >= Number(fin)) a.finish(); } } catch {} }
     const v = [...cola.values()]; cola.clear();
     for (const f of v) { try { f(falso); } catch (e) { console.error(e); } }
+    // Los vídeos de la propia web también avanzan al ritmo de las fotos.
+    return Promise.all([...document.querySelectorAll('video')].map((d) => {
+      if (!d.paused) { d.__anda = true; d.pause(); }
+      const c = d.getBoundingClientRect();
+      if (!d.__anda || !d.duration || c.bottom < 0 || c.top > innerHeight) return null;
+      return new Promise((ok) => { const fin = setTimeout(ok, 700); d.addEventListener('seeked', () => { clearTimeout(fin); ok(); }, { once: true }); d.currentTime = (d.currentTime + ms / 1000) % d.duration; });
+    })).then(() => undefined);
   };
 };
 
@@ -137,7 +150,7 @@ async function grabar(url, nombre, vista) {
       // Quieto medio segundo, baja con arranque y frenada suaves, quieto al final.
       const x = Math.min(1, Math.max(0, (i / total - 0.05) / 0.9));
       const s = x < 0.15 ? (x * x) / (2 * 0.15 * 0.85) : x > 0.85 ? 1 - ((1 - x) ** 2) / (2 * 0.15 * 0.85) : (x - 0.075) / 0.85;
-      await p.evaluate((y, ms) => { window.scrollTo({ top: y, behavior: 'instant' }); window.__paso(ms); }, alto * (desde + (hasta - desde) * s), 1000 / FPS);
+      await p.evaluate((y, ms) => { window.scrollTo({ top: y, behavior: 'instant' }); return window.__paso(ms); }, alto * (desde + (hasta - desde) * s), 1000 / FPS);
       const b = await p.screenshot(foto);
       if (!f.stdin.write(b)) await new Promise((r) => f.stdin.once('drain', r));
       if (guardar.has(i)) await sharp(Buffer.from(b)).jpeg({ quality: 88 }).toFile(path.join(carpeta, `${nombre}-${++k}.jpg`));
@@ -175,7 +188,7 @@ const t = Date.now();
 if (!enlace && (!solo || solo === 'web')) await traer(path.resolve(origen));
 if (solo !== 'web') {
   const s = enlace ? null : await servir();
-  const url = enlace ? origen : `http://127.0.0.1:${s.address().port}/webs/${slug}/`;
+  const url = (enlace ? origen : `http://127.0.0.1:${s.address().port}/webs/${slug}/`) + (consulta && `?${consulta}`);
   const vistas = { escritorio: { width: 1440, height: 900 }, movil: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } };
   await Promise.all(Object.entries(vistas).filter(([n]) => !solo || solo === n).map(([n, v]) => grabar(url, n, v)));
   s?.close();

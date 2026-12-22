@@ -31,7 +31,7 @@ Hace cuatro cosas:
 3. Guarda cinco capturas de cada uno (`src/capturas/<nombre-corto>`).
 4. La primera vez crea `src/trabajos/<nombre-corto>.md`. Ábrelo y escribe los textos.
 
-Tarda alrededor de un minuto. Opciones: `--segundos 14` alarga el vídeo; `--desde 0.1 --hasta 0.7` graba solo ese tramo de la página (0 es arriba, 1 abajo); `--solo web`, `--solo escritorio` o `--solo movil` repiten solo esa parte.
+Tarda alrededor de un minuto. Opciones: `--segundos 14` alarga el vídeo; `--desde 0.1 --hasta 0.7` graba solo ese tramo de la página (0 es arriba, 1 abajo); `--consulta arrancado` graba la dirección con `?arrancado`, para webs que tienen una puerta de entrada; `--solo web`, `--solo escritorio` o `--solo movil` repiten solo esa parte.
 
 Si cambias Cota, Sirgo u otra web tuya, vuelve a lanzar el comando para que el portafolio tenga la versión nueva. Los textos que hayas escrito no se tocan.
 
@@ -68,7 +68,7 @@ Con «reducir movimiento» activado en el sistema no hay tramos fijos ni scroll 
 
 ## Publicar
 
-Sube la carpeta `dist` a cualquier alojamiento estático gratuito (Cloudflare Pages, Netlify o Vercel). Pesa unos 50 MB porque lleva dentro las copias de Cota y Sirgo y los vídeos.
+Sube la carpeta `dist` a cualquier alojamiento estático gratuito (Cloudflare Pages, Netlify o Vercel). Pesa unos 90 MB porque lleva dentro las copias de Cota, Sirgo y el 911 y los vídeos.
 
 ## Licencias
 
