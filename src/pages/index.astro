@@ -4,31 +4,39 @@ import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
 import Escalera from '../components/Escalera.astro';
 import Lista from '../components/Lista.astro';
+import Programas from '../components/Programas.astro';
 import Oficios from '../components/Oficios.astro';
 import Proceso from '../components/Proceso.astro';
 import Pie from '../components/Pie.astro';
 import { marca } from '../ajustes';
-import { captura, trabajos } from '../lib';
+import { captura, programas, trabajos } from '../lib';
 
-const todos = await trabajos();
+const todos = await trabajos(), hechos = await programas();
 const grandes = todos.filter((t) => t.data.destacado);
 const elegidos = grandes.length ? grandes : todos;
-let n = 0;
-const trozos = marca.presentacion.split('[foto]').flatMap((p, i) => [...(i ? [{ foto: elegidos[(i - 1) % elegidos.length].id }] : []), ...p.trim().split(/\s+/).map((palabra) => ({ palabra }))]) as { foto?: string; palabra?: string }[];
+/** La presentación, palabra a palabra: cada [web] y cada [programa] se cambia por una imagen distinta. */
+let w = 0, p = 0;
+const imagen = (hueco: string) => {
+  if (hueco === '[web]') { const t = elegidos[w % elegidos.length]; return captura(t.id, 'escritorio', w++ ? 4 : 3); }
+  return hechos.length ? captura(hechos[p++ % hechos.length].id, 'tableta', 1) : undefined;
+};
+const trozos = marca.presentacion.split(/(\[web\]|\[programa\])|\s+/).filter((t) => !!t).map((t) => (t.startsWith('[') ? { foto: imagen(t) } : { palabra: t, foto: undefined }));
 ---
 <Base titulo={`${marca.nombre}. ${marca.titular.join(' ')}`} descripcion={marca.descripcion}>
   <Portada trabajos={elegidos.slice(0, 4)} />
 
   <p-relleno>
-    <p class="titulo">{trozos.map((t) => t.foto
-      ? <><span class="mini"><Picture src={captura(t.foto, 'escritorio', n++ ? 4 : 3)} formats={['avif', 'webp']} widths={[320]} alt="" loading="lazy" /></span>{' '}</>
-      : <><span class="p">{t.palabra}</span>{' '}</>)}</p>
+    <p class="titulo">{trozos.map((t, i) => <>{t.foto
+      ? <span class="mini"><Picture src={t.foto} formats={['avif', 'webp']} widths={[320]} alt="" loading="lazy" /></span>
+      : 'palabra' in t && <span class="p">{t.palabra}</span>}{/^[,.]/.test((trozos[i + 1] as { palabra?: string })?.palabra ?? '') ? '' : ' '}</>)}</p>
   </p-relleno>
 
   <section id="trabajos" aria-labelledby="trabajos-t">
     <Escalera trabajos={elegidos} />
     <Lista trabajos={todos} />
   </section>
+
+  {hechos.length > 0 && <section id="programas" aria-labelledby="programas-t"><Programas programas={hechos} /></section>}
 
   <Oficios />
   <Proceso trabajo={elegidos[0].id} />
@@ -39,7 +47,7 @@ const trozos = marca.presentacion.split('[foto]').flatMap((p, i) => [...(i ? [{ 
   p-relleno { display: block; padding: clamp(7rem, 26svh, 16rem) var(--sangria); }
   p-relleno p { max-width: 19em; font-size: clamp(1.75rem, 0.9rem + 3vw, 4.2rem); line-height: 1.14; font-weight: 560; font-stretch: 118%; text-wrap: wrap; }
   .mini { display: inline-block; vertical-align: -0.12em; width: 1.75em; height: 0.92em; border-radius: 0.3em; overflow: hidden; } .mini :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  #trabajos { scroll-margin-top: 5.5rem; }
+  #trabajos, #programas { scroll-margin-top: 5.5rem; } #programas { margin-top: clamp(6rem, 20svh, 13rem); }
   :global(p-oficios) { margin-block: clamp(6rem, 20svh, 13rem); }
   .aire { height: clamp(6rem, 20svh, 13rem); }
 </style>

@@ -3,10 +3,11 @@ export const marca = {
   nombre: 'AGRND',
   /** El titular de la portada. La última línea es la que crece al abrir la página. */
   titular: ['Tu idea,', 'pero en', 'grande.'],
-  entrada: 'Diseño y programo webs de principio a fin. Tú traes algo pequeño, una frase o un dibujo en una servilleta, y yo lo hago crecer.',
-  /** Se va rellenando al bajar. Cada [foto] es un hueco donde aparece una imagen de tus trabajos. */
-  presentacion: `Soy AGRND. Diseño webs [foto] y también las programo, así que lo que ves en el dibujo es lo que acaba en la pantalla. [foto] Cada una sale de una sola idea, y todo lo demás crece a partir de ella.`,
-  descripcion: 'Diseño y programo webs de principio a fin. Tú traes la idea y yo la hago crecer. Mira los trabajos.',
+  oficio: 'Webs, programas y bots',
+  entrada: 'Hago webs, programas para negocios y bots a medida. Tú traes algo pequeño, una frase o un dibujo en una servilleta, y yo lo hago crecer.',
+  /** Se va rellenando al bajar. Cada [web] y cada [programa] es un hueco donde aparece una imagen de lo que has hecho. */
+  presentacion: `Soy AGRND. Hago webs [web], programas para negocios [programa] y bots a medida. Lo diseño y lo programo yo, así que lo que ves en el dibujo es lo que acaba en la pantalla. [web] Todo sale de una sola idea, y lo demás crece a partir de ella.`,
+  descripcion: 'Webs, programas para negocios y bots a medida. Tú traes la idea y yo la hago crecer. Mira lo que he hecho.',
 };
 
 /** Rellena lo que quieras enseñar. Lo que quede vacío no aparece en la web publicada. */

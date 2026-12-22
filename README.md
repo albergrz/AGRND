@@ -54,11 +54,28 @@ Dos o tres párrafos contando la idea. El primero sale más grande.
 
 La web se reparte sola según cuántos trabajos haya: con pocos, cada uno pone varias imágenes en la escalera; con ocho o más, una cada uno. En la lista salen siempre todos.
 
+## Añadir un programa
+
+Los programas (Corte y Caja y los que vengan) van aparte de las webs: salen en su sección de la portada y tienen su página en `/programas/<nombre-corto>`.
+
+1. Copia `src/programas/corte-y-caja.md` con otro nombre y cambia los textos y el color. En `saber` di también lo que el programa no hace.
+2. Pon sus capturas en `src/capturas/<nombre-corto>/`: `tableta-1.jpg` (2360 × 1476) y un `movil-1.jpg`, `movil-2.jpg`… (780 × 1688) por cada cosa de la lista `hace`, en el mismo orden.
+3. Cuando tengas el anuncio:
+
+```bash
+npm run anuncio -- corte-y-caja ../ruta/horizontal.mp4 ../ruta/vertical.mp4 --portada 7
+```
+
+El vertical es opcional y sale en los móviles. `--portada` es el segundo del vídeo que se ve antes de darle a reproducir. No hay que tocar nada más: mientras no hay vídeo, en su sitio sale la tableta.
+
+Para que aparezca el botón «Probarlo», añade a la ficha la dirección donde está publicado: `prueba: https://…`.
+
 ## Dónde se cambia cada cosa
 
 - `src/ajustes.ts`: el nombre, el titular, la presentación y tu contacto. El logotipo se dibuja solo con cualquier nombre. El contacto vacío no aparece en la web publicada; en `npm run dev` sale un aviso para que no se te olvide.
-- `src/components/Oficios.astro`: los tres servicios. Sus miniaturas para jugar están en `src/scripts/juguetes.ts`.
-- `src/components/Proceso.astro`: los tres pasos de «De una frase a una web».
+- `src/components/Oficios.astro`: los tres servicios (webs, programas y bots). Sus miniaturas para jugar están en `src/scripts/juguetes.ts`.
+- `src/components/Proceso.astro`: los tres pasos de «De una frase a la pantalla».
+- `src/components/Pie.astro`: el contacto. Lo que se elige («Una web», «Un programa», «Un bot») es el asunto del correo que te llega.
 - `src/styles/global.css`: los colores (arriba del todo), la letra y los márgenes. Las manchas del final usan los mismos colores.
 - `src/scripts/secciones.ts`: el movimiento de cada sección. `lupa.ts` hace crecer las letras bajo el ratón y `manchas.ts` dibuja el fondo del cierre.
 

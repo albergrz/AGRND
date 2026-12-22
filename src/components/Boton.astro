@@ -8,7 +8,7 @@ const { href, fuera = false, tono = 'tinta', flecha = 'verde', giro = fuera ? -4
 <style>
   .boton { display: inline-flex; gap: 0.35rem; font-weight: 560; line-height: 1.2; min-height: 3.3rem; }
   .t { display: grid; align-items: center; padding: 0.4em 1.7em 0.46em; border-radius: 1rem; }
-  .tinta .t { background: var(--tinta); color: var(--blanco); } .blanco .t { background: var(--blanco); }
+  .tinta .t { background: var(--tinta); color: var(--blanco); } .blanco .t { background: var(--blanco); color: var(--tinta); }
   .f { position: relative; width: 3.3rem; border-radius: 1rem; display: grid; place-items: center; overflow: hidden; color: var(--tinta); transition: width 0.55s var(--crece), border-radius 0.55s var(--llega); }
   .f :global(svg) { grid-area: 1 / 1; transition: translate 0.55s var(--llega); }
   .f :global(svg:last-child) { translate: -3.400rem 0; }

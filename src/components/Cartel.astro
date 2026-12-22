@@ -1,0 +1,29 @@
+---
+/** Cabecera de una ficha: el nombre muy grande y, al lado, la frase, los datos y los botones. */
+interface Props { nombre: string; frase: string; datos: string[] }
+const { nombre, frase, datos } = Astro.props;
+
+/** Un nombre largo va en dos líneas, partido por donde queden más parejas. */
+const palabras = nombre.split(' ');
+const cortes = palabras.slice(1).map((_, i) => [palabras.slice(0, i + 1).join(' '), palabras.slice(i + 1).join(' ')]);
+const larga = (l: string[]) => Math.max(...l.map((x) => x.length));
+const lineas = nombre.length > 8 && cortes.length ? cortes.sort((a, b) => larga(a) - larga(b))[0] : [nombre];
+---
+<header>
+  <h1 class="titulo" aria-label={nombre} style={`--n:${Math.max(4, larga(lineas))};--alto:${lineas.length > 1 ? 25 : 40}svh`}><p-nombre aria-hidden="true">{lineas.map((l) => <span class="linea" data-lupa="0.28">{[...l].map((c) => <span class="l">{c}</span>)}</span>)}</p-nombre></h1>
+  <p-sube class="lado">
+    <p class="t3" data-sube>{frase}</p>
+    <p class="datos" data-sube>{datos.map((d) => <span class="chapa">{d}</span>)}</p>
+    <div class="botones" data-sube><slot /></div>
+  </p-sube>
+</header>
+<style>
+  header { padding: clamp(6.6rem, 16svh, 10rem) var(--sangria) clamp(2.4rem, 7svh, 5rem); display: grid; grid-template-columns: 1fr minmax(20rem, 0.55fr); gap: 1.6rem 3rem; align-items: end; }
+  h1 { font-size: min(calc(57vw / (var(--n) * 0.66)), var(--alto)); letter-spacing: -0.055em; line-height: 0.86; margin-left: -0.05em; }
+  p-nombre { display: grid; justify-items: start; row-gap: 0.06em; } .linea { display: flex; } .l { white-space: pre; transform-origin: 50% 85%; } :global(.js) .l { opacity: 0; }
+  .lado { display: grid; gap: 1.3rem; justify-items: start; padding-bottom: 0.6rem; } .lado .t3 { font-weight: 520; font-stretch: 108%; line-height: 1.25; }
+  .datos { display: flex; flex-wrap: wrap; gap: 0.4rem; } .datos .chapa { background: var(--lima); } .botones { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; }
+  @media (max-width: 1160px) { header { grid-template-columns: 1fr; } h1 { font-size: min(calc(86vw / (var(--n) * 0.69)), var(--alto)); } .lado { max-width: 36rem; } }
+  @media (max-width: 767px) { h1 { font-size: calc(90vw / (var(--n) * 0.69)); } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .l { opacity: 1; } }
+</style>

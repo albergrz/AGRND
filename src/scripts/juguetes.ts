@@ -19,7 +19,7 @@ function estallar(donde: HTMLElement, n = 26, radio = 170) {
 class Juguete extends Pieza {
   montar({ quieto }: Condiciones) {
     const boton = this.$<HTMLButtonElement>('.toca'), escena = this.$('.escena');
-    const juego = { marca, salida, globo }[this.dataset.juego as 'marca']!(escena, quieto);
+    const juego = { marca, cuentas, bot }[this.dataset.juego as 'marca']!(escena, quieto);
     boton.addEventListener('click', juego);
     return () => { boton.removeEventListener('click', juego); gsap.killTweensOf(escena.querySelectorAll('*')); escena.replaceChildren(); };
   }
@@ -50,50 +50,57 @@ function marca(escena: HTMLElement, quieto: boolean) {
   return () => { i = (i + 1) % M.length; poner(); };
 }
 
-/** Cuenta atrás y, al llegar a cero, la página se abre. */
-function salida(escena: HTMLElement, quieto: boolean) {
-  const grande = 'position:relative;font-weight:700;font-stretch:125%;font-size:clamp(3rem,6.4vw,6.4rem);line-height:1;letter-spacing:-.05em';
-  const ola = caja('', 'position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--verde);transform:scale(0)');
-  const n = caja('', grande, '3');
-  escena.append(ola, n);
-  let tl: gsap.core.Timeline | undefined;
+/** Una caja: cada toque cobra algo, el total crece y, al quinto, cuadra. */
+function cuentas(escena: HTMLElement, quieto: boolean) {
+  const COBROS: [string, number][] = [['Café', 3], ['Corte', 14], ['Ramo', 25], ['Cena', 48], ['Arreglo', 9]];
+  const num = caja('', 'position:relative;font-weight:700;font-stretch:125%;font-size:clamp(2.2rem,4.4vw,4.4rem);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums', '0 €');
+  escena.append(num);
+  const est = { v: 0 };
+  const escribir = () => { num.textContent = `${Math.round(est.v)} €`; };
+  let i = 0, suma = 0;
   return () => {
-    if (tl?.isActive()) return;
-    if (quieto) { n.textContent = n.textContent === '3' ? '¡Ya!' : '3'; return; }
-    tl = gsap.timeline();
-    for (const c of ['3', '2', '1']) tl.call(() => { n.textContent = c; }).fromTo(n, { scale: 0.3, opacity: 1 }, { scale: 1.25, duration: 0.5, ease: 'back.out(2)' }).to(n, { opacity: 0, scale: 1.7, duration: 0.16, ease: 'none' });
-    tl.call(() => { n.textContent = '¡Ya!'; estallar(escena, 34, 240); })
-      .fromTo(ola, { scale: 0 }, { scale: 130, duration: 0.9, ease: 'expo.out' })
-      .fromTo(n, { scale: 0.2, opacity: 1 }, { scale: 1.1, duration: 0.9, ease: 'elastic.out(1,.45)' }, '<')
-      .to(ola, { scale: 0, duration: 0.6, ease: 'expo.in' }, '+=1')
-      .to(n, { scale: 0, duration: 0.3 }, '<.2').call(() => { n.textContent = '3'; }).to(n, { scale: 1, duration: 0.6, ease: 'back.out(2)' });
+    if (i === COBROS.length) { i = 0; suma = 0; est.v = 0; }
+    const [que, cuanto] = COBROS[i++], ultimo = i === COBROS.length;
+    suma += cuanto;
+    if (quieto) { est.v = suma; escribir(); return; }
+    const nota = caja('', 'position:absolute;left:0;right:0;bottom:10%;width:max-content;margin-inline:auto;padding:.35em 1em .4em;border-radius:.8em;background:var(--verde);font-weight:600;white-space:nowrap', `${que}, ${cuanto} €`);
+    escena.append(nota);
+    gsap.timeline()
+      .fromTo(nota, { scale: 0.2, y: 24 }, { scale: 1, y: 0, duration: 0.45, ease: 'back.out(2)' })
+      .to(nota, { y: -escena.clientHeight * 0.32, scale: 0.2, opacity: 0, duration: 0.3, ease: 'power3.in', onComplete: () => nota.remove() }, '+=.12');
+    gsap.to(est, { v: suma, duration: 0.6, delay: 0.75, overwrite: true, onUpdate: escribir });
+    gsap.to(num, { scale: 1 + i * 0.08, duration: 0.9, delay: 0.75, ease: 'elastic.out(1,.5)', overwrite: true, onComplete: () => { if (ultimo && i === COBROS.length) estallar(escena, 34, 230); } });
   };
 }
 
-/** Un globo: cada toque lo infla y el décimo lo revienta. */
-function globo(escena: HTMLElement, quieto: boolean) {
-  const TOPE = 10;
-  let n = 0;
-  const bola = caja('', 'position:absolute;left:50%;top:50%;width:3.6rem;height:3.6rem;margin:-1.8rem;border-radius:50%;background:var(--verde)');
-  const num = caja('', 'position:relative;font-weight:700;font-stretch:125%;font-size:1.6rem;letter-spacing:-.03em', '+');
-  escena.append(bola, num);
-  return () => {
-    n++;
-    if (n < TOPE) {
-      num.textContent = String(n);
-      gsap.to(bola, { scale: 1 + n * 0.3, duration: quieto ? 0 : 0.8, ease: 'elastic.out(1.2,.4)', overwrite: true });
-      if (!quieto) gsap.fromTo(num, { scale: 1.5 }, { scale: 1 + n * 0.09, duration: 0.6, ease: 'back.out(2)', overwrite: true });
-      return;
-    }
-    n = 0;
-    num.textContent = '¡Pum!';
-    if (quieto) { gsap.set(bola, { scale: 1 }); return; }
-    estallar(escena, 40, 220);
-    gsap.killTweensOf(bola);
-    gsap.timeline().set(bola, { scale: 0 }).to(bola, { scale: 1, duration: 0.8, ease: 'elastic.out(1,.5)', delay: 0.9 }).call(() => { if (n === 0) num.textContent = '+'; });
-    gsap.fromTo(num, { scale: 0.4 }, { scale: 2.2, duration: 0.7, ease: 'elastic.out(1,.4)', overwrite: true });
-    gsap.to(num, { scale: 1, delay: 0.95, duration: 0.3 });
+/** Un chat: cada toque, otra pregunta y su respuesta. */
+function bot(escena: HTMLElement, quieto: boolean) {
+  const CHARLA = [
+    ['¿Abrís el sábado?', 'Sí, de 10 a 14. ¿Te guardo sitio?'],
+    ['Avísame si se acaba el café', 'Hecho. Quedan dos sacos.'],
+    ['¿Cómo ha ido hoy?', '31 pedidos y uno por revisar.'],
+    ['Contesta tú a los correos', 'Tres listos. Míralos y los mando.'],
+  ];
+  const charla = caja('', 'display:grid;gap:.6rem;width:min(100%,29rem);padding:0 1rem;font-weight:560;font-size:clamp(1rem,1.55vw,1.6rem);line-height:1.25');
+  escena.append(charla);
+  const globo = (texto: string, mio: boolean) => caja('', `justify-self:${mio ? 'end' : 'start'};padding:.6em 1em .66em;border-radius:1.15em;border-bottom-${mio ? 'right' : 'left'}-radius:.3em;transform-origin:${mio ? '100%' : '0'} 100%;background:var(${mio ? '--tinta' : '--verde'});color:var(${mio ? '--blanco' : '--tinta'})`, texto);
+  let i = 0, tl: gsap.core.Timeline | undefined;
+  const hablar = (entrada: boolean) => {
+    tl?.kill();
+    const [p, r] = CHARLA[i], pregunta = globo(p, true), respuesta = globo(r, false);
+    i = (i + 1) % CHARLA.length;
+    charla.replaceChildren(pregunta, respuesta);
+    if (quieto || entrada) return;
+    // Mientras piensa, la burbuja es tres puntos; luego crece hasta la respuesta.
+    respuesta.textContent = '· · ·';
+    tl = gsap.timeline()
+      .fromTo(pregunta, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(1.8)' })
+      .fromTo(respuesta, { scale: 0 }, { scale: 1, duration: 0.45, ease: 'back.out(1.8)' }, 0.45)
+      .call(() => { respuesta.textContent = r; }, undefined, 1.25)
+      .fromTo(respuesta, { scale: 0.45 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1,.6)' }, 1.25);
   };
+  hablar(true);
+  return () => hablar(false);
 }
 
 definir('p-juguete', Juguete);

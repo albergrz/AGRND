@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "trabajo": "node herramientas/trabajo.mjs"
+    "trabajo": "node herramientas/trabajo.mjs",
+    "anuncio": "node herramientas/anuncio.mjs"
   },
   "dependencies": {
     "@fontsource-variable/special-gothic": "^5.3.1",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
     "ffmpeg-static": "^5.3.0",
     "puppeteer-core": "^26.3.0",
     "typescript": "^6.0.3"

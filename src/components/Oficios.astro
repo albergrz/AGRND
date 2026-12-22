@@ -2,9 +2,9 @@
 import Boton from './Boton.astro';
 
 const oficios = [
-  { t: 'Webs de marca', d: 'Una web que solo puede ser tuya. Buscamos la idea, le damos forma y escribimos juntos lo que cuenta.', j: 'marca', a: 'Púlsala y cambia de marca', c: 'lima' },
-  { t: 'Páginas de lanzamiento', d: 'Una sola página para presentar algo nuevo: un producto, un local, un disco. Que se entienda rápido y se recuerde.', j: 'salida', a: 'Púlsalo y se lanza', c: 'menta' },
-  { t: 'Webs para jugar', d: 'Preguntas, cálculos y resultados que la gente comparte con sus amigos, con tu nombre dentro.', j: 'globo', a: 'Ínflalo hasta que reviente', c: 'verde' },
+  { t: 'Webs', d: 'La de tu marca, la página para lanzar algo nuevo o un juego que la gente comparta. Buscamos una idea que solo pueda ser tuya y le damos forma.', j: 'marca', a: 'Púlsala y cambia de marca', c: 'lima' },
+  { t: 'Programas', d: 'Cobros, gastos, encargos: eso que apuntas en una libreta, hecho un programa que se adapta a cómo trabajas tú.', e: { t: 'Mira el de peluquerías', href: '/programas/corte-y-caja' }, j: 'cuentas', a: 'Tócala y cobra algo', c: 'menta' },
+  { t: 'Bots y agentes', d: 'Contestan, avisan y hacen lo que tú repites cada día. Cuéntame qué te quita tiempo y te digo si un bot puede con ello.', j: 'bot', a: 'Tócalo y pregúntale otra cosa', c: 'verde' },
 ];
 ---
 <p-oficios id="que-hago">
@@ -19,7 +19,7 @@ const oficios = [
           <div class="placa"></div>
           <div class="dentro">
             <h3 class="t3"><button type="button" data-ir={i}><i aria-hidden="true"></i>{o.t}</button></h3>
-            <div class="cuerpo"><p>{o.d}</p><p-juguete data-juego={o.j}><button type="button" class="toca" aria-label={o.a}><span class="escena" aria-hidden="true"></span></button><small aria-hidden="true">{o.a}</small></p-juguete></div>
+            <div class="cuerpo"><p>{o.d}{o.e && <>{' '}<a class="enlace" href={o.e.href}>{o.e.t}</a></>}</p><p-juguete data-juego={o.j}><button type="button" class="toca" aria-label={o.a}><span class="escena" aria-hidden="true"></span></button><small aria-hidden="true">{o.a}</small></p-juguete></div>
           </div>
         </li>
       ))}

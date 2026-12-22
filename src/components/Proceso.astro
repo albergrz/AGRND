@@ -3,15 +3,15 @@ import { Picture } from 'astro:assets';
 import { captura } from '../lib';
 
 const pasos = [
-  { t: 'Me cuentas la idea', d: 'Una frase basta. Yo pregunto hasta entender qué quieres que pase cuando alguien entre.' },
-  { t: 'Te enseño el dibujo', d: 'Ves la web antes de que exista: colores, letra y cómo se mueve. Aquí se cambia lo que haga falta.' },
-  { t: 'La programo y sale', d: 'Lo que viste, funcionando en el móvil y en el ordenador, y publicado.' },
+  { t: 'Me cuentas la idea', d: 'Una frase basta. Yo pregunto hasta entender qué quieres que pase.' },
+  { t: 'Te enseño el dibujo', d: 'Lo ves antes de que exista: qué aspecto tiene, qué hace y cómo se usa. Aquí se cambia lo que haga falta.' },
+  { t: 'La programo y sale', d: 'Lo que viste, funcionando en el móvil y en el ordenador.' },
 ];
 interface Props { trabajo: string }
 const { trabajo } = Astro.props;
 ---
 <p-proceso>
-  <h2 class="titulo t2" data-sube>De una frase a una web</h2>
+  <h2 class="titulo t2" data-sube>De una frase a la pantalla</h2>
   <ol>
     <li><div class="bola una" data-bola><span class="titulo">Idea</span></div></li>
     <li><div class="bola dos" data-bola>

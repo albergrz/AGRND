@@ -193,6 +193,56 @@ class Lista extends Pieza {
   }
 }
 
+/** Programas: el bloque crece al llegar, la tableta le sigue y el teléfono salta el último. */
+class Programas extends Pieza {
+  montar({ movil, quieto }: Condiciones) {
+    const quitar = this.$$<HTMLVideoElement>('video').map((v) => cuidarVideo(v, false, quieto));
+    if (!quieto) {
+      preparar(this);
+      gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.09, scrollTrigger: { trigger: this, start: 'top 84%' } });
+      for (const a of this.$$('article')) {
+        const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: a, start: 'top 100%', end: movil ? 'top 20%' : 'top 8%', scrub: 0.4 } });
+        tl.fromTo(a, { scale: movil ? 0.88 : 0.8, transformOrigin: '50% 0%' }, { scale: 1, duration: 1 }, 0)
+          .fromTo(a.querySelector('.tableta'), { scale: 0.5, transformOrigin: '100% 100%' }, { scale: 1, duration: 0.7 }, 0.25)
+          .fromTo(a.querySelector('.movil'), { scale: movil ? 0.6 : 0, transformOrigin: '50% 100%' }, { scale: 1, duration: 0.45, ease: 'back.out(1.5)' }, 0.55);
+      }
+    }
+    return () => quitar.forEach((q) => q());
+  }
+}
+
+/** Lo que hace un programa: el teléfono se queda quieto y cada pantalla crece encima de la anterior. */
+class Pantallas extends Pieza {
+  montar({ movil, quieto }: Condiciones) {
+    if (movil || quieto) return;
+    preparar(this.$('.fijo'));
+    const pasos = this.$$('li'), capas = this.$$('.capa');
+    let actual = 0;
+    const ir = (i: number) => {
+      if (i === actual) return;
+      const vieja = actual; actual = i;
+      pasos.forEach((p, k) => p.classList.toggle('activo', k === i));
+      capas.forEach((c, k) => { c.style.zIndex = k === i ? '2' : k === vieja ? '1' : '0'; });
+      gsap.fromTo(capas[i], { clipPath: 'circle(0% at 50% 90%)' }, { clipPath: 'circle(125% at 50% 90%)', duration: 0.95, ease: 'power3.inOut', overwrite: true });
+      gsap.set(capas[vieja], { clipPath: 'none', overwrite: true });
+    };
+    const zonas = pasos.map((p, i) => ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) ir(i); } }));
+    return () => { zonas.forEach((z) => z.kill()); gsap.killTweensOf(capas); capas.forEach((c) => c.removeAttribute('style')); pasos.forEach((p, k) => p.classList.toggle('activo', !k)); };
+  }
+}
+
+/** El anuncio de un programa: se ve con sonido al pulsar. En el móvil sale el vertical, si lo hay. */
+class Anuncio extends Pieza {
+  montar({ movil }: Condiciones) {
+    const v = this.$<HTMLVideoElement>('video'), boton = this.$('button');
+    const ancho = { src: v.getAttribute('src')!, poster: v.poster };
+    if (movil && v.dataset.vertical) { v.src = v.dataset.vertical; v.poster = v.dataset.portada!; }
+    const ver = () => { v.play().catch(() => {}); v.focus({ preventScroll: true }); }, suena = () => this.classList.add('sonando'), acaba = () => this.classList.remove('sonando');
+    boton.addEventListener('click', ver); v.addEventListener('play', suena); v.addEventListener('ended', acaba);
+    return () => { v.pause(); boton.removeEventListener('click', ver); v.removeEventListener('play', suena); v.removeEventListener('ended', acaba); acaba(); if (v.dataset.vertical) { v.src = ancho.src; v.poster = ancho.poster; } };
+  }
+}
+
 /** Servicios: el fijo crece hasta llenar la pantalla, cambia de verde y cada tarjeta se abre cuando le toca. */
 class Oficios extends Pieza {
   montar({ movil, quieto }: Condiciones) {
@@ -289,19 +339,22 @@ class IdeaMia extends Pieza {
   montar({ movil }: Condiciones) {
     const caja = this.$<HTMLTextAreaElement>('textarea'), enviar = this.$<HTMLAnchorElement>('[data-enviar]');
     const min = 22, max = movil ? 44 : 84, tope = () => window.innerHeight * 0.3;
+    const escribir = () => {
+      const cuerpo = caja.value.trim(), asunto = this.$<HTMLInputElement>('input:checked')?.value ?? 'Tengo una idea';
+      enviar.href = `mailto:${this.dataset.correo}?subject=${encodeURIComponent(asunto)}${cuerpo ? `&body=${encodeURIComponent(cuerpo)}` : ''}`;
+    };
     const crecer = () => {
       const n = caja.value.length;
       let t = n ? min + (max - min) * Math.min(1, n / 22) : min;
       const poner = () => { caja.style.fontSize = `${t}px`; caja.style.height = 'auto'; caja.style.height = `${caja.scrollHeight + 3}px`; };
       poner();
       while (caja.scrollHeight > tope() && t > min) { t -= 3; poner(); }
-      const cuerpo = caja.value.trim();
-      enviar.href = `mailto:${this.dataset.correo}?subject=${encodeURIComponent('Tengo una idea')}${cuerpo ? `&body=${encodeURIComponent(cuerpo)}` : ''}`;
+      escribir();
     };
     crecer();
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); enviar.click(); } };
-    caja.addEventListener('input', crecer); caja.addEventListener('keydown', tecla);
-    return () => { caja.removeEventListener('input', crecer); caja.removeEventListener('keydown', tecla); };
+    caja.addEventListener('input', crecer); caja.addEventListener('keydown', tecla); this.addEventListener('change', escribir);
+    return () => { this.removeEventListener('change', escribir); caja.removeEventListener('input', crecer); caja.removeEventListener('keydown', tecla); };
   }
 }
 
@@ -352,6 +405,9 @@ definir('p-crece', Crece);
 definir('p-relleno', Relleno);
 definir('p-escalera', Escalera);
 definir('p-lista', Lista);
+definir('p-programas', Programas);
+definir('p-pantallas', Pantallas);
+definir('p-anuncio', Anuncio);
 definir('p-oficios', Oficios);
 definir('p-proceso', Proceso);
 definir('p-manchas', Manchas);
