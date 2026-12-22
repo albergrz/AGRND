@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Boton from '../../components/Boton.astro';
@@ -15,8 +15,9 @@ export async function getStaticPaths() {
 const { trabajo, siguiente } = Astro.props;
 const { id, data } = trabajo;
 const { Content } = await render(trabajo);
+const compartir = await getImage({ src: captura(id, 'escritorio', 1), width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 ---
-<Base titulo={`${data.nombre}. ${marca.nombre}`} descripcion={data.frase}>
+<Base titulo={`${data.nombre}. ${marca.nombre}`} descripcion={data.frase} imagen={compartir.src}>
   <article>
     <header>
       <h1 class="titulo" aria-label={data.nombre} data-lupa="0.28" style={`--n:${Math.max(4, data.nombre.length)}`}><p-nombre aria-hidden="true">{[...data.nombre].map((c) => <span class="l">{c}</span>)}</p-nombre></h1>

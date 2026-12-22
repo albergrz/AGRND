@@ -68,7 +68,11 @@ Con «reducir movimiento» activado en el sistema no hay tramos fijos ni scroll 
 
 ## Publicar
 
-Sube la carpeta `dist` a cualquier alojamiento estático gratuito (Cloudflare Pages, Netlify o Vercel). Pesa unos 90 MB porque lleva dentro las copias de Cota, Sirgo y el 911 y los vídeos.
+La web se publica en Vercel desde la rama `main` de GitHub: cada vez que se sube un cambio, Vercel la monta y la actualiza sola en un par de minutos. `vercel.json` le dice que no instale las herramientas de grabar y cuánto tiempo puede guardar cada archivo el navegador.
+
+La dirección está en `astro.config.mjs` (`site`). La imagen que sale al compartir el enlace es `public/compartir.jpg`; la de cada trabajo se hace sola con su primera captura.
+
+También vale cualquier otro alojamiento estático: basta con subir la carpeta `dist` (unos 90 MB, por las copias de Cota, Sirgo y el 911 y los vídeos).
 
 ## Licencias
 

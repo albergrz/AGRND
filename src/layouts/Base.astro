@@ -4,8 +4,9 @@ import letra from '@fontsource-variable/special-gothic/files/special-gothic-lati
 import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 
-interface Props { titulo: string; descripcion: string }
-const { titulo, descripcion } = Astro.props;
+interface Props { titulo: string; descripcion: string; imagen?: string }
+const { titulo, descripcion, imagen = '/compartir.jpg' } = Astro.props;
+const oficial = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="es">
@@ -17,6 +18,12 @@ const { titulo, descripcion } = Astro.props;
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
+    <link rel="canonical" href={oficial} />
+    <meta property="og:url" content={oficial} />
+    <meta property="og:image" content={new URL(imagen, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:locale" content="es_ES" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href={letra} as="font" type="font/woff2" crossorigin />
