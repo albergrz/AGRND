@@ -72,7 +72,7 @@ La web se publica en Vercel desde la rama `main` de GitHub: cada vez que se sube
 
 La dirección está en `astro.config.mjs` (`site`). La imagen que sale al compartir el enlace es `public/compartir.jpg`; la de cada trabajo se hace sola con su primera captura.
 
-También vale cualquier otro alojamiento estático: basta con subir la carpeta `dist` (unos 90 MB, por las copias de Cota, Sirgo y el 911 y los vídeos).
+También vale cualquier otro alojamiento estático: basta con subir la carpeta `dist` (unos 120 MB, por las copias de las webs y los vídeos).
 
 ## Licencias
 
