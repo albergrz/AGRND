@@ -1,55 +1,115 @@
 ---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Aparato from './Aparato.astro';
 import Boton from './Boton.astro';
+import { captura } from '../lib';
 
-const oficios = [
-  { t: 'Webs', d: 'La de tu marca, la página para lanzar algo nuevo o un juego que la gente comparta. Buscamos una idea que solo pueda ser tuya y le damos forma.', j: 'marca', a: 'Púlsala y cambia de marca', c: 'lima' },
-  { t: 'Programas', d: 'Cobros, gastos, encargos: eso que apuntas en una libreta, hecho un programa que se adapta a cómo trabajas tú.', e: { t: 'Mira el de peluquerías', href: '/programas/corte-y-caja' }, j: 'cuentas', a: 'Tócala y cobra algo', c: 'menta' },
-  { t: 'Bots y agentes', d: 'Contestan, avisan y hacen lo que tú repites cada día. Cuéntame qué te quita tiempo y te digo si un bot puede con ello.', j: 'bot', a: 'Tócalo y pregúntale otra cosa', c: 'verde' },
+/**
+ * Lo que vendes, contado desde quien lo necesita: lo que dice la gente y lo que le hace falta.
+ * En ordenador, el punto final de cada frase crece hasta llenar la pantalla y se convierte en la siguiente.
+ */
+interface Props { trabajos: CollectionEntry<'trabajos'>[]; programas: CollectionEntry<'programas'>[] }
+const { trabajos, programas } = Astro.props;
+const programa = programas[0];
+const escenas = [
+  { id: 'web', que: 'una web', dicen: ['Me preguntan si tengo web y cambio de tema.', 'La que tengo no la enseño.'], d: 'Hecha desde cero para lo tuyo, sin plantillas. Quien entra entiende qué haces y sabe cómo hablar contigo.', ver: { t: 'Mira las que he hecho', href: '#trabajos' } },
+  { id: 'programa', que: 'un programa', dicen: ['Lo apunto todo en una libreta.', 'A fin de mes no sé qué me ha quedado.'], d: 'Cobros, gastos, encargos: los apuntas con dos toques y las cuentas salen solas. Lo hago a la medida de cómo trabajas tú.', ver: programa && { t: `Mira ${programa.data.nombre}`, href: `/programas/${programa.id}` } },
+  { id: 'bot', que: 'un bot', dicen: ['Contesto lo mismo veinte veces al día.', 'Me escriben a las doce de la noche.'], d: 'Contesta, avisa y hace las tareas que repites cada día. Cuéntame cuál te quita más tiempo y te digo si un bot puede con ella.' },
+];
+/** Dos columnas con las webs de verdad, vistas en el móvil. Las nuevas entran solas. */
+const muro = [[1, 3, 2], [3, 1, 4]].map((ns, c) => Array.from({ length: 4 }, (_, i) => captura(trabajos[(i * 2 + c + Math.floor((i * 2) / trabajos.length)) % trabajos.length].id, 'movil', ns[i % 3])));
+const charla = [
+  { q: 'hora', t: '23:47' },
+  { q: 'cliente', t: 'Hola, ¿tenéis hueco el sábado?' },
+  { q: 'bot', t: 'Hola, Lucía. Queda a las 10:30 y a las 12:00.' },
+  { q: 'cliente', t: 'A las 12' },
+  { q: 'bot', t: 'Apuntado. El viernes te lo recuerdo.' },
+  { q: 'hora', t: '08:00, en tu móvil' },
+  { q: 'aviso', t: 'Cita nueva: Lucía, sábado a las 12:00' },
 ];
 ---
 <p-oficios id="que-hago">
   <div class="fijo">
-    <div class="cabeza">
-      <h2 class="titulo t2" data-sube>¿Qué puedo<br />hacer por ti?</h2>
-      <div class="lado" data-sube><p>Estas son las tres cosas que hago. En cada una hay una miniatura para que la toques y veas de qué va.</p><Boton href="#contacto" flecha="blanco" giro={90}>Cuéntame tu idea</Boton></div>
-    </div>
-    <ul>
-      {oficios.map((o, i) => (
-        <li data-color={o.c} style={`--c:color-mix(in srgb, var(--${o.c}) 95%, var(--tinta))`}>
-          <div class="placa"></div>
-          <div class="dentro">
-            <h3 class="t3"><button type="button" data-ir={i}><i aria-hidden="true"></i>{o.t}</button></h3>
-            <div class="cuerpo"><p>{o.d}{o.e && <>{' '}<a class="enlace" href={o.e.href}>{o.e.t}</a></>}</p><p-juguete data-juego={o.j}><button type="button" class="toca" aria-label={o.a}><span class="escena" aria-hidden="true"></span></button><small aria-hidden="true">{o.a}</small></p-juguete></div>
+    {escenas.map((e, i) => (
+      <article class:list={['escena', e.id]}>
+        <div class="texto">
+          <div class="dicen">
+            {i ? <p class="titulo t2 eco" aria-hidden="true">¿Te suena?</p> : <h2 class="titulo t2">¿Te suena?</h2>}
+            {e.dicen.map((f) => <p class="globo"><span class="oculto">«</span>{f}<span class="oculto">»</span></p>)}
           </div>
-        </li>
-      ))}
-    </ul>
+          <div class="hace">
+            <h3><span class="falta">Te hace falta</span> <span class="palabra titulo">{e.que}<i class="punto"></i></span></h3>
+            <p class="d">{e.d}</p>
+            <div class="botones">
+              <Boton href="#contacto" tono={e.id === 'programa' ? 'blanco' : 'tinta'} flecha={e.id === 'bot' ? 'blanco' : 'verde'} giro={90} data-opcion={`Quiero ${e.que}`}>Quiero {e.que}</Boton>
+              {e.ver && <a class="enlace" href={e.ver.href}>{e.ver.t}</a>}
+            </div>
+          </div>
+        </div>
+        {e.id === 'web' && <div class="muestra muro" aria-hidden="true">{muro.map((col) => <div class="columna">{col.map((f) => <Picture src={f} formats={['avif', 'webp']} widths={[260, 520]} sizes="(max-width: 767px) 42vw, 18vw" alt="" loading="lazy" />)}</div>)}</div>}
+        {e.id === 'programa' && programa && <div class="muestra moviles">{[1, 4].map((n) => <Aparato programa={programa.id} vista="movil" n={n} tam="(max-width: 767px) 52vw, 28vw" alt={n === 4 ? `El resumen del mes en ${programa.data.nombre}` : ''} />)}</div>}
+        {e.id === 'bot' && <div class="muestra charla"><p class="oculto">Conversación de ejemplo entre una clienta y un bot:</p>{charla.map((c) => <p class={c.q}>{c.t}</p>)}<small aria-hidden="true">Conversación de ejemplo</small></div>}
+      </article>
+    ))}
+    <nav aria-label="Qué hago">{escenas.map((e, i) => <button type="button" data-ir={i}>{e.que[0].toUpperCase() + e.que.slice(1)}</button>)}</nav>
   </div>
 </p-oficios>
 <style>
   p-oficios { display: block; position: relative; }
-  .fijo { position: relative; background: var(--lima); padding: clamp(3.2rem, 13svh, 9rem) 0 var(--margen); }
-  .cabeza { padding-inline: var(--sangria); display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.6rem 3rem; } .lado { display: grid; gap: 1.4rem; justify-items: start; max-width: 30rem; padding-top: 0.6rem; }
-  ul { display: grid; gap: 0.7rem; padding: 3rem var(--margen) 0; }
-  /* El borde son dos formas macizas, una dentro de otra. Con «border» Chrome prepara un dibujo nuevo y da un tirón al aparecer. */
-  li { position: relative; border-radius: var(--radio); overflow: hidden; background: color-mix(in srgb, var(--tinta) calc(var(--a, 0) * 100%), var(--c)); }
-  .placa { position: absolute; inset: 2px; border-radius: calc(var(--radio) - 2px); background: color-mix(in srgb, var(--fondo, var(--c)) calc(var(--a, 0) * 100%), var(--c)); }
-  .dentro { position: relative; padding: clamp(1.4rem, 2.2vw, 2.2rem); }
-  h3 { font-weight: 620; font-stretch: 112%; } h3 button { display: flex; align-items: center; gap: 0.75em; min-height: 2.75rem; text-align: left; line-height: 1.1; } h3 i { flex: none; width: 0.85em; height: 0.85em; border-radius: 50%; background: var(--tinta); scale: calc(0.6 + 0.7 * var(--a, 0)); }
-  .cuerpo { display: grid; gap: 1.4rem; padding-top: 1rem; }
-  p-juguete { display: grid; gap: 0.6rem; justify-items: start; } small { font-size: 0.88rem; color: #3b5040; }
-  .toca { position: relative; width: 100%; height: clamp(9rem, 23svh, 14rem); border-radius: calc(var(--radio) - 0.8rem); background: var(--blanco); overflow: hidden; touch-action: manipulation; transition: scale 0.5s var(--crece); } .toca:active { scale: 0.97; }
-  .escena { position: absolute; inset: 0; display: grid; place-items: center; }
+  .fijo { position: relative; display: grid; gap: 0.7rem; padding-inline: var(--margen); }
+  .escena { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radio); background: var(--f); color: var(--t); display: grid; }
+  .web { --f: var(--lima); --t: var(--tinta); --p: var(--tinta); --cabe: 4.76; } .programa { --f: var(--tinta); --t: var(--blanco); --p: var(--verde); --cabe: 6.95; } .bot { --f: var(--verde); --t: var(--tinta); --p: var(--tinta); --cabe: 3.7; }
+  .texto { position: relative; z-index: 2; display: grid; align-content: space-between; gap: 2.4rem; min-width: 0; padding: clamp(2.4rem, 6vw, 5rem) calc(var(--sangria) - var(--margen)); }
+  .dicen { display: grid; justify-items: start; gap: 0.6rem; } .dicen .titulo { margin-bottom: 0.32em; } .eco { display: none; }
+  .globo { padding: 0.62em 1.05em 0.7em; border-radius: 1.2em; background: var(--blanco); color: var(--tinta); font-size: clamp(1.12rem, 0.95rem + 0.75vw, 1.75rem); font-weight: 540; line-height: 1.2; letter-spacing: -0.012em; transform-origin: 0 100%; } .globo:last-child { border-bottom-left-radius: 0.3em; }
+  h3 { font: inherit; } .falta { display: block; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.9rem); font-weight: 560; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.1; }
+  /* Cada palabra llena el mismo ancho: --cabe es lo que mide en su propio cuerpo de letra. */
+  .palabra { display: inline-block; white-space: nowrap; font-size: min(calc(var(--hueco) / var(--cabe)), 21svh); letter-spacing: -0.05em; line-height: 1.06; margin-left: -0.03em; transform-origin: 0 100%; --hueco: 45vw; }
+  .punto { display: inline-block; width: 0.21em; height: 0.21em; margin-left: 0.06em; border-radius: 50%; background: var(--p); }
+  .d { max-width: 31em; margin-top: 0.9rem; font-size: clamp(1.05rem, 0.93rem + 0.4vw, 1.4rem); line-height: 1.42; } .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.6rem; margin-top: 1.5rem; }
+  .programa :global(:focus-visible) { outline-color: var(--blanco); }
+  nav { display: none; }
 
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    :global(.js) p-oficios { height: 380svh; }
-    :global(.js) .fijo { position: sticky; top: 0; height: 100svh; min-height: 33rem; display: flex; flex-direction: column; justify-content: space-between; }
-    :global(.js) ul { display: flex; align-items: flex-end; height: 58svh; padding-top: 0; }
-    :global(.js) li { flex: 1 1 0; height: 9rem; }
-    :global(.js) .dentro { height: 100%; display: flex; flex-direction: column; } :global(.js) .cuerpo { flex: 1; min-height: 0; width: var(--ancho, 40vw); grid-template-rows: auto 1fr; opacity: calc(var(--a, 0) * 2.4 - 1.4); }
-    :global(.js) h3 { font-size: calc(clamp(1rem, 1.3vw, 1.5rem) * (1 + 0.42 * var(--a, 0))); }
-    :global(.js) .cuerpo > p { max-width: 44ch; } :global(.js) p-juguete { grid-template-rows: 1fr auto; min-height: 0; } :global(.js) .toca { height: 100%; min-height: 0; }
+  .muro { display: flex; gap: clamp(0.7rem, 1.2vw, 1.3rem); } .columna { flex: 1; display: grid; gap: inherit; align-content: start; } .columna :global(picture) { display: block; } .columna :global(img) { width: 100%; height: auto; border-radius: clamp(1rem, 1.9vw, 2rem); }
+  .moviles :global(.cristal) { border-color: #05080f; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 2rem 4rem -1rem rgb(0 0 0 / 0.6); }
+  .charla { display: flex; flex-direction: column; gap: 0.55rem; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.8rem); font-weight: 540; line-height: 1.22; letter-spacing: -0.012em; }
+  .charla > p:not(.oculto) { max-width: 88%; padding: 0.62em 1.05em 0.7em; border-radius: 1.2em; text-wrap: balance; } .charla .cliente { align-self: flex-start; background: var(--blanco); border-bottom-left-radius: 0.3em; transform-origin: 0 100%; } .charla .bot { align-self: flex-end; background: var(--tinta); color: var(--blanco); border-bottom-right-radius: 0.3em; transform-origin: 100% 100%; }
+  .charla > .hora:not(.oculto) { align-self: center; padding: 0.4rem 0 0.1rem; font-size: 0.95rem; letter-spacing: 0; } .charla > .aviso:not(.oculto) { align-self: stretch; max-width: none; background: var(--blanco); display: flex; align-items: center; gap: 0.7em; transform-origin: 50% 100%; } .aviso::before { content: ''; flex: none; width: 0.62em; height: 0.62em; border-radius: 50%; background: #3f9a3a; }
+  small { align-self: center; margin-top: 0.5rem; font-size: 0.88rem; font-weight: 430; letter-spacing: 0; }
+
+  @media (min-width: 768px) {
+    .escena { min-height: 46rem; grid-template-columns: 58% 1fr; } .texto { padding-right: 0; }
+    .muestra { position: relative; min-width: 0; margin-right: calc(var(--sangria) * 0.55); } .muro { position: absolute; right: 0; width: 36%; top: -8%; }
+    .columna:nth-child(2) { margin-top: -9vw; }
+    .moviles :global(.aparato) { position: absolute; width: min(27vw, 43svh); } .moviles :global(.aparato:nth-child(1)) { right: calc(var(--sangria) * -0.7); top: 29svh; } .moviles :global(.aparato:nth-child(2)) { left: 0; top: 15svh; }
+    .charla { align-self: center; padding: 3rem 0 4.4rem 1rem; }
   }
-  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) { :global(.js) h3 button { white-space: nowrap; } }
-  @media (max-width: 767px) { .cabeza { grid-template-columns: 1fr; } }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) p-oficios { height: 440svh; }
+    :global(.js) .fijo { position: sticky; top: 0; height: 100svh; min-height: 34rem; display: block; padding: 0; overflow: hidden; background: var(--lima); }
+    :global(.js) .escena { position: absolute; inset: 0; min-height: 0; border-radius: 0; } :global(.js) .eco { display: block; }
+    :global(.js) .escena:not(.web) { clip-path: circle(0 at 50% 60%); }
+    :global(.js) .texto { padding: clamp(4.6rem, 11.5svh, 7.5rem) 0 clamp(1.6rem, 5.5svh, 3.6rem) var(--sangria); gap: 1rem; }
+    :global(.js) .charla { font-size: min(clamp(1.1rem, 0.9rem + 0.8vw, 1.8rem), 2.6svh); gap: min(0.55rem, 1svh); }
+    :global(.js) nav { position: absolute; z-index: 5; right: var(--margen); bottom: var(--margen); display: flex; gap: 0.2rem; padding: 0.35rem; border-radius: 1.35rem; background: var(--blanco); color: var(--tinta); box-shadow: 0 0.6rem 2rem -0.8rem rgb(20 40 26 / 0.4); }
+    nav button { min-height: 2.75rem; padding: 0.2rem 1.1rem 0.3rem; border-radius: 1rem; font-weight: 560; font-size: 0.95rem; transition: background-color 0.35s; } nav button:global([aria-current]) { background: var(--verde); }
+  }
+  /* Pantallas bajas: una frase basta. */
+  @media (min-width: 768px) and (max-height: 700px) { :global(.js) .globo:last-child { display: none; } }
+  /* Tableta de pie: el texto arriba y la muestra debajo. */
+  @media (min-width: 768px) and (max-width: 1000px) and (orientation: portrait) {
+    .escena { grid-template: auto 34rem / 1fr; } :global(.js) .escena { grid-template-rows: auto minmax(0, 1fr); }
+    .texto, :global(.js) .texto { padding: 8svh var(--sangria) 0; align-content: start; gap: clamp(1.4rem, 3svh, 3rem); } .palabra { --hueco: 66vw; }
+    .muestra { margin: clamp(0.6rem, 2svh, 2rem) var(--sangria) 0; } .muro { position: relative; width: auto; top: 0; height: 100%; min-height: 0; overflow: hidden; border-radius: 2rem 2rem 0 0; }
+    .moviles :global(.aparato) { width: 39vw; } .moviles :global(.aparato:nth-child(1)) { right: 0; top: 8svh; } .moviles :global(.aparato:nth-child(2)) { left: 0; top: 1svh; }
+    .charla, :global(.js) .charla { align-self: start; padding: 0; font-size: min(1.4rem, 1.65svh); gap: min(0.55rem, 0.75svh); }
+  }
+  @media (min-width: 768px) and (max-width: 1000px) and (orientation: portrait) and (max-height: 1100px) { :global(.js) .globo:last-child { display: none; } }
+  @media (max-width: 767px) {
+    .texto { padding: 3rem 1.25rem 0; } .palabra { --hueco: calc(100vw - 2 * var(--margen) - 2.9rem); } .botones { margin-top: 1.3rem; }
+    .muestra { margin: 2.6rem 1.25rem 0; } .muro { height: 118vw; overflow: hidden; margin-bottom: 0; } .columna:nth-child(2) { margin-top: 14vw; }
+    .moviles { height: 100vw; } .moviles :global(.aparato) { position: absolute; width: 50vw; } .moviles :global(.aparato:nth-child(1)) { right: -4vw; margin-top: 16vw; } .moviles :global(.aparato:nth-child(2)) { left: 1.25rem; }
+    .charla { margin-bottom: 2.4rem; }
+  }
 </style>

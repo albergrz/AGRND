@@ -38,7 +38,7 @@ const trozos = marca.presentacion.split(/(\[web\]|\[programa\])|\s+/).filter((t)
 
   {hechos.length > 0 && <section id="programas" aria-labelledby="programas-t"><Programas programas={hechos} /></section>}
 
-  <Oficios />
+  <Oficios trabajos={todos} programas={hechos} />
   <Proceso trabajo={elegidos[0].id} />
   <div class="aire"></div>
   <Pie />

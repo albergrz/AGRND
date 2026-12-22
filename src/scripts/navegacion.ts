@@ -23,6 +23,9 @@ function irA(e: MouseEvent) {
   e.preventDefault();
   e.stopImmediatePropagation(); // que Astro no lo trate como un cambio de página
   history.replaceState(history.state, '', a.hash);
+  // «Quiero una web» deja esa opción marcada en Contacto.
+  const opcion = a.dataset.opcion && [...meta.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((i) => i.value === a.dataset.opcion);
+  if (opcion) { opcion.checked = true; opcion.dispatchEvent(new Event('change', { bubbles: true })); }
   const pantallas = Math.abs(meta.getBoundingClientRect().top) / window.innerHeight;
   lenis.scrollTo(meta, {
     duration: limitar(pantallas * 0.24, 1.1, 2.6), easing: suave, immediate: quieto.matches, force: true,
