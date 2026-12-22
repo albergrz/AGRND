@@ -15,7 +15,7 @@ const abreWebs = {
 
 export default defineConfig({
   // La dirección de verdad: de aquí salen los enlaces oficiales y la imagen que se ve al compartir.
-  site: 'https://agrndstudio.com',
+  site: 'https://www.agrndstudio.com',
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
   vite: { plugins: [abreWebs] },
