@@ -13,6 +13,6 @@ export const marca = {
 /** Rellena lo que quieras enseñar. Lo que quede vacío no aparece en la web publicada. */
 export const contacto = {
   correo: 'info@agrndstudio.com',
-  x: '', // solo el usuario, sin @
-  instagram: '', // solo el usuario, sin @
+  x: 'agrndstudio', // solo el usuario, sin @
+  instagram: 'agrndstudio', // solo el usuario, sin @
 };
