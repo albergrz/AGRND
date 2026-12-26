@@ -1,5 +1,6 @@
 ---
 nombre: Apartado
+oculto: true
 orden: 2
 para: Extensión para Gmail
 vive: navegador

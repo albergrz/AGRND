@@ -15,7 +15,7 @@ export function captura(trabajo: string, vista: Vista, n: number) {
 
 export const trabajos = async () => (await getCollection('trabajos')).sort((a, b) => a.data.orden - b.data.orden);
 
-export const programas = async () => (await getCollection('programas')).sort((a, b) => a.data.orden - b.data.orden);
+export const programas = async () => (await getCollection('programas', (p) => !p.data.oculto)).sort((a, b) => a.data.orden - b.data.orden);
 
 /** Con qué se enseña un programa: la pantalla grande y la alta. */
 export const vistas = (p: CollectionEntry<'programas'>) => (p.data.vive === 'navegador' ? { grande: 'ventana', alta: 'panel' } as const : { grande: 'tableta', alta: 'movil' } as const);

@@ -33,6 +33,8 @@ const programas = defineCollection({
     color: z.string().regex(/^#[0-9a-f]{6}$/i),
     /** Dónde se usa. «tableta»: en una tableta y un móvil. «navegador»: dentro de una página, en el ordenador. */
     vive: z.enum(['tableta', 'navegador']).default('tableta'),
+    /** Con true no sale en la web: ni en la portada ni su página. */
+    oculto: z.boolean().default(false),
     /** Dirección donde se puede probar. Sin ella no sale el botón. */
     prueba: z.string().optional(),
     /** Lo que hace. La primera usa la captura movil-1 (o panel-1), la segunda la 2, y así. */

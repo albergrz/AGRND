@@ -15,7 +15,7 @@ export interface Lanzamiento {
   id: string;
   nombre: string;
   frase: string;
-  /** Su página, si la tiene. */
+  /** Su página, si la tiene y está a la vista: por ejemplo '/programas/apartado'. */
   ficha?: string;
   /** Cuando ya se pueda instalar o comprar, pon aquí la dirección: el hueco del correo se cambia por un botón. */
   enlace?: string;
@@ -26,7 +26,6 @@ export const lanzamiento: Lanzamiento | null = {
   id: 'apartado',
   nombre: 'Apartado',
   frase: 'Tu Gmail, ordenado solo. Enciendes lo que quieras y cada correo se va a su sitio.',
-  ficha: '/programas/apartado',
 };
 
 /** Rellena lo que quieras enseñar. Lo que quede vacío no aparece en la web publicada. */

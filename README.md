@@ -90,6 +90,8 @@ npm run extension -- apartado ../apartado
 
 Hace falta repetirlo cuando cambie el aspecto del panel. `--solo video`, `--solo ventana` o `--solo panel` repiten solo esa parte. `cierre`, en la ficha, cambia el titular y la pregunta del final de la página.
 
+Para esconder un programa sin borrar nada, pon `oculto: true` en su ficha: deja de salir en la portada y su página no se publica. Apartado está así hasta que salga; para enseñarlo, quita esa línea, borra su `redirects` de `vercel.json` y pon `ficha: '/programas/apartado'` en `lanzamiento`, en `src/ajustes.ts`.
+
 Para que aparezca el botón «Probarlo», añade a la ficha la dirección donde está publicado: `prueba: https://…`.
 
 ## Dónde se cambia cada cosa
