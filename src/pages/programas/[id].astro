@@ -7,7 +7,7 @@ import Boton from '../../components/Boton.astro';
 import Cartel from '../../components/Cartel.astro';
 import Pie from '../../components/Pie.astro';
 import { marca } from '../../ajustes';
-import { anuncio, captura, programas } from '../../lib';
+import { anuncio, captura, demo, programas, vistas } from '../../lib';
 
 export async function getStaticPaths() {
   return (await programas()).map((programa) => ({ params: { id: programa.id }, props: { programa } }));
@@ -15,8 +15,8 @@ export async function getStaticPaths() {
 const { programa } = Astro.props;
 const { id, data } = programa;
 const { Content } = await render(programa);
-const ad = anuncio(id);
-const compartir = await getImage({ src: captura(id, 'tableta', 1), width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
+const ad = anuncio(id), { grande, alta } = vistas(programa), web = data.vive === 'navegador', corto = demo(id);
+const compartir = await getImage({ src: captura(id, grande, 1), width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
 ---
 <Base titulo={`${data.nombre}. ${marca.nombre}`} descripcion={data.frase} imagen={compartir.src}>
   <article style={`--c:${data.color}`}>
@@ -25,25 +25,40 @@ const compartir = await getImage({ src: captura(id, 'tableta', 1), width: 1200, 
       {data.prueba && <Boton href={data.prueba} fuera flecha="menta">Probarlo<span class="oculto">, en otra pestaña</span></Boton>}
     </Cartel>
 
-    {ad ? (
+    {ad && !ad.alto ? (
       <p-anuncio class:list={['anuncio', { vertical: ad.vertical }]}>
         <video controls playsinline preload="none" src={ad.video} poster={ad.portada} data-vertical={ad.vertical} data-portada={ad.portadaVertical} aria-label={`Anuncio de ${data.nombre}`}></video>
         <button type="button" aria-label="Ver el anuncio con sonido"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M7 4.600v14.800a1 1 0 0 0 1.520.850l12-7.400a1 1 0 0 0 0-1.700l-12-7.400A1 1 0 0 0 7 4.600Z" /></svg></button>
       </p-anuncio>
-    ) : <div class="escaparate"><Aparato programa={id} vista="tableta" tam="(max-width: 767px) 92vw, 70vw" alt={`${data.nombre} en una tableta`} data-llegada data-foto /></div>}
+    ) : (
+      <p-escaparate class:list={['escaparate', { web }]}>
+        <Aparato programa={id} vista={grande} tam="(max-width: 767px) 92vw, 70vw" alt={web ? `${data.nombre} abierto dentro del correo` : `${data.nombre} en una tableta`} data-llegada data-foto>
+          {corto && <video muted loop playsinline preload="none" data-src={corto} aria-hidden="true" tabindex="-1"></video>}
+        </Aparato>
+        {web && <Aparato programa={id} vista="panel" n={2} tam="70vw" class="cerca" />}
+      </p-escaparate>
+    )}
 
-    <div class="texto"><Content /></div>
+    {ad?.alto ? (
+      <div class="junto">
+        <div class="texto"><Content /></div>
+        <p-anuncio class="anuncio alto">
+          <video controls playsinline preload="none" src={ad.video} poster={ad.portada} aria-label={`Anuncio de ${data.nombre}`}></video>
+          <button type="button" aria-label="Ver el anuncio con sonido"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M7 4.600v14.800a1 1 0 0 0 1.520.850l12-7.400a1 1 0 0 0 0-1.700l-12-7.400A1 1 0 0 0 7 4.600Z" /></svg></button>
+        </p-anuncio>
+      </div>
+    ) : <div class="texto"><Content /></div>}
 
     <p-pantallas>
       <div class="fijo" aria-hidden="true">
-        <div class="pila">{data.hace.map((_, i) => <Aparato programa={id} vista="movil" n={i + 1} tam="33vw" class="capa" />)}</div>
+        <div class="pila">{data.hace.map((_, i) => <Aparato programa={id} vista={alta} n={i + 1} tam="33vw" class="capa" />)}</div>
       </div>
       <div class="lado">
         <h2 class="t3">Lo que hace</h2>
         <ol>{data.hace.map((h, i) => (
           <li class:list={{ activo: i === 0 }}>
             <h3 class="titulo t2">{h.t}</h3><p class="t3">{h.d}</p>
-            <div class="suelta"><Aparato programa={id} vista="movil" n={i + 1} tam="62vw" alt={`La pantalla de ${h.t}`} /></div>
+            <div class="suelta"><Aparato programa={id} vista={alta} n={i + 1} tam="62vw" alt={`La pantalla de ${h.t}`} /></div>
           </li>
         ))}</ol>
         {data.nota && <p class="suave nota">{data.nota}</p>}
@@ -55,14 +70,20 @@ const compartir = await getImage({ src: captura(id, 'tableta', 1), width: 1200, 
       <ul>{data.saber.map((s) => <li><h3 class="t3">{s.t}</h3><p>{s.d}</p></li>)}</ul>
     </section>}
   </article>
-  <Pie programa={data.nombre} />
+  <Pie programa={data.nombre} cierre={data.cierre} />
 </Base>
 <style>
-  .escaparate { margin-inline: var(--margen); padding: clamp(1.4rem, 5vw, 5rem) clamp(1rem, 12vw, 13rem) 0; border-radius: var(--radio); background: var(--c); overflow: hidden; } .escaparate :global(.aparato) { margin-bottom: -6%; }
+  .escaparate { display: block; margin-inline: var(--margen); padding: clamp(1.4rem, 5vw, 5rem) clamp(1rem, 12vw, 13rem) 0; border-radius: var(--radio); background: var(--c); overflow: hidden; } .escaparate :global(.aparato) { margin-bottom: -6%; }
+  .escaparate video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; } .escaparate video:global(.viva) { opacity: 1; }
+  .escaparate.web { padding-block: clamp(1.4rem, 4vw, 4rem); } .escaparate.web :global(.ventana) { margin: 0; } .escaparate :global(.cerca) { display: none; }
   .anuncio { position: relative; display: block; margin-inline: var(--margen); border-radius: var(--radio); overflow: hidden; background: var(--c); aspect-ratio: 16 / 9; max-height: calc(100svh - 2 * var(--margen)); } .anuncio video { width: 100%; height: 100%; object-fit: contain; }
   .anuncio button { position: absolute; inset: 0; margin: auto; width: clamp(5rem, 9vw, 8rem); height: clamp(5rem, 9vw, 8rem); border-radius: 50%; background: var(--verde); display: none; place-items: center; transition: scale 0.6s var(--crece); } .anuncio button:hover { scale: 1.18; } :global(.js) .anuncio button { display: grid; } .anuncio:global(.sonando) button { display: none; }
   .texto { display: grid; gap: 1.2em; max-width: 44rem; margin: clamp(5rem, 17svh, 10rem) 0 clamp(5rem, 17svh, 10rem) clamp(0rem, 27vw, 32rem); font-size: 1.12em; line-height: 1.55; padding-inline: var(--sangria) 1rem; }
   .texto :global(p:first-child) { font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.4rem); font-weight: 560; font-stretch: 115%; line-height: 1.16; letter-spacing: -0.02em; }
+
+  /* El anuncio vertical va al lado del texto, y en el móvil debajo. */
+  .junto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(1rem, 6vw, 7rem); padding-right: calc(var(--margen) + 4vw); margin-block: clamp(5rem, 17svh, 10rem); } .junto .texto { margin: 0 0 0 auto; }
+  .anuncio.alto { aspect-ratio: 9 / 16; height: min(84svh, 46rem, 62vw); max-height: none; margin: 0; background: #e9e9ea; }
 
   /* Sin movimiento, o en el móvil: cada cosa con su pantalla debajo. */
   p-pantallas { display: block; padding-inline: var(--margen); } .fijo { display: none; }
@@ -80,5 +101,7 @@ const compartir = await getImage({ src: captura(id, 'tableta', 1), width: 1200, 
 
   .saber { margin: clamp(6rem, 20svh, 13rem) 0; padding-inline: var(--margen); } .saber h2 { padding: 0 calc(var(--sangria) - var(--margen)) clamp(1.8rem, 5svh, 3.4rem); }
   .saber ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 0.7rem; } .saber li { padding: clamp(1.6rem, 2.6vw, 2.8rem); border-radius: var(--radio); background: var(--brote); } .saber h3 { font-weight: 620; font-stretch: 112%; } .saber p { max-width: 46ch; }
-  @media (max-width: 767px) { .escaparate { padding: 1.6rem 1.2rem 0 0; } .escaparate :global(.aparato) { width: 165%; margin: 0 0 -5% -65%; } .texto { margin-left: 0; padding-inline: var(--sangria); } .anuncio.vertical { aspect-ratio: 9 / 16; } }
+  @media (max-width: 767px) { .escaparate { padding: 1.6rem 1.2rem 0 0; } .escaparate :global(.aparato) { width: 165%; margin: 0 0 -5% -65%; } .texto { margin-left: 0; padding-inline: var(--sangria); } .anuncio.vertical { aspect-ratio: 9 / 16; }
+    .escaparate.web { padding: 2.2rem 1.2rem 0; } .escaparate.web :global(.ventana) { display: none; } .escaparate.web :global(.cerca) { display: block; width: 78%; margin: 0 auto -22%; }
+    .junto { grid-template-columns: 1fr; padding: 0; gap: 2.6rem; } .junto .texto { margin: 0; } .anuncio.alto { width: auto; height: auto; margin-inline: var(--margen); } }
 </style>

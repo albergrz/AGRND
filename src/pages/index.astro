@@ -9,7 +9,7 @@ import Oficios from '../components/Oficios.astro';
 import Proceso from '../components/Proceso.astro';
 import Pie from '../components/Pie.astro';
 import { marca } from '../ajustes';
-import { captura, programas, trabajos } from '../lib';
+import { captura, programas, trabajos, vistas } from '../lib';
 
 const todos = await trabajos(), hechos = await programas();
 const grandes = todos.filter((t) => t.data.destacado);
@@ -18,7 +18,8 @@ const elegidos = grandes.length ? grandes : todos;
 let w = 0, p = 0;
 const imagen = (hueco: string) => {
   if (hueco === '[web]') { const t = elegidos[w % elegidos.length]; return captura(t.id, 'escritorio', w++ ? 4 : 3); }
-  return hechos.length ? captura(hechos[p++ % hechos.length].id, 'tableta', 1) : undefined;
+  const h = hechos[p++ % hechos.length];
+  return h && captura(h.id, vistas(h).grande, 1);
 };
 const trozos = marca.presentacion.split(/(\[web\]|\[programa\])|\s+/).filter((t) => !!t).map((t) => (t.startsWith('[') ? { foto: imagen(t) } : { palabra: t, foto: undefined }));
 ---

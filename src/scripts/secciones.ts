@@ -203,8 +203,8 @@ class Programas extends Pieza {
       for (const a of this.$$('article')) {
         const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: a, start: 'top 100%', end: movil ? 'top 20%' : 'top 8%', scrub: 0.4 } });
         tl.fromTo(a, { scale: movil ? 0.88 : 0.8, transformOrigin: '50% 0%' }, { scale: 1, duration: 1 }, 0)
-          .fromTo(a.querySelector('.tableta'), { scale: 0.5, transformOrigin: '100% 100%' }, { scale: 1, duration: 0.7 }, 0.25);
-        const telefono = a.querySelector('.movil'); // con anuncio, la tableta va sola
+          .fromTo(a.querySelector('[data-grande]'), { scale: 0.5, transformOrigin: '100% 100%' }, { scale: 1, duration: 0.7 }, 0.25);
+        const telefono = a.querySelector('[data-alta]'); // con anuncio, la tableta va sola
         if (telefono) tl.fromTo(telefono, { scale: movil ? 0.6 : 0, transformOrigin: '50% 100%' }, { scale: 1, duration: 0.45, ease: 'back.out(1.5)' }, 0.55);
       }
     }
@@ -229,6 +229,14 @@ class Pantallas extends Pieza {
     };
     const zonas = pasos.map((p, i) => ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) ir(i); } }));
     return () => { zonas.forEach((z) => z.kill()); gsap.killTweensOf(capas); capas.forEach((c) => c.removeAttribute('style')); pasos.forEach((p, k) => p.classList.toggle('activo', !k)); };
+  }
+}
+
+/** El programa funcionando, en grande y sin sonido. En el móvil sale quieto, de cerca, porque la ventana entera no se lee. */
+class Escaparate extends Pieza {
+  montar({ movil, quieto }: Condiciones) {
+    const v = this.querySelector('video');
+    if (v && !movil) return cuidarVideo(v, false, quieto);
   }
 }
 
@@ -450,6 +458,7 @@ definir('p-escalera', Escalera);
 definir('p-lista', Lista);
 definir('p-programas', Programas);
 definir('p-pantallas', Pantallas);
+definir('p-escaparate', Escaparate);
 definir('p-anuncio', Anuncio);
 definir('p-oficios', Oficios);
 definir('p-proceso', Proceso);
