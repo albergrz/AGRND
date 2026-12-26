@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "trabajo": "node herramientas/trabajo.mjs",
-    "anuncio": "node herramientas/anuncio.mjs"
+    "anuncio": "node herramientas/anuncio.mjs",
+    "extension": "node herramientas/extension.mjs"
   },
   "dependencies": {
     "@fontsource-variable/special-gothic": "^5.3.1",

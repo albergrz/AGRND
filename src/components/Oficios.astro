@@ -11,7 +11,7 @@ import { captura } from '../lib';
  */
 interface Props { trabajos: CollectionEntry<'trabajos'>[]; programas: CollectionEntry<'programas'>[] }
 const { trabajos, programas } = Astro.props;
-const programa = programas[0];
+const programa = programas.find((p) => p.data.vive === 'tableta'); // aquí salen dos móviles
 const escenas = [
   { id: 'web', que: 'una web', dicen: ['Me preguntan si tengo web y cambio de tema.', 'La que tengo no la enseño.'], d: 'Hecha desde cero para lo tuyo, sin plantillas. Quien entra entiende qué haces y sabe cómo hablar contigo.', ver: { t: 'Mira las que he hecho', href: '#trabajos' } },
   { id: 'programa', que: 'un programa', dicen: ['Lo apunto todo en una libreta.', 'A fin de mes no sé qué me ha quedado.'], d: 'Cobros, gastos, encargos: los apuntas con dos toques y las cuentas salen solas. Lo hago a la medida de cómo trabajas tú.', ver: programa && { t: `Mira ${programa.data.nombre}`, href: `/programas/${programa.id}` } },

@@ -20,7 +20,7 @@ const trabajos = defineCollection({
   }),
 });
 
-/** Programas propios, de los que se venden. Las capturas van en src/capturas/<nombre>: tableta-1 y un móvil por cada cosa que hace. */
+/** Programas propios, de los que se venden. Las capturas van en src/capturas/<nombre>: una grande (tableta-1 o ventana-1) y una alta por cada cosa que hace (movil-1… o panel-1…). */
 const programas = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/programas' }),
   schema: z.object({
@@ -31,13 +31,17 @@ const programas = defineCollection({
     frase: z.string(),
     /** El color de su marca. Encima va texto blanco. */
     color: z.string().regex(/^#[0-9a-f]{6}$/i),
+    /** Dónde se usa. «tableta»: en una tableta y un móvil. «navegador»: dentro de una página, en el ordenador. */
+    vive: z.enum(['tableta', 'navegador']).default('tableta'),
     /** Dirección donde se puede probar. Sin ella no sale el botón. */
     prueba: z.string().optional(),
-    /** Lo que hace. La primera usa la captura movil-1, la segunda movil-2, y así. */
+    /** Lo que hace. La primera usa la captura movil-1 (o panel-1), la segunda la 2, y así. */
     hace: z.array(z.object({ t: z.string(), d: z.string() })).min(1).max(5),
     /** Lo que conviene saber antes de pedirlo, también lo que no hace. */
     saber: z.array(z.object({ t: z.string(), d: z.string() })).default([]),
     nota: z.string().optional(),
+    /** El final de su página: el titular y lo que se pregunta en el cuadro del correo. */
+    cierre: z.object({ titular: z.string(), pregunta: z.string() }).optional(),
   }),
 });
 

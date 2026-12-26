@@ -8,8 +8,8 @@ const vias = [
   contacto.instagram && { t: 'Instagram', href: `https://www.instagram.com/${contacto.instagram}/` },
 ].filter((v) => !!v);
 /** En la página de un programa se pregunta por él; en las demás, por lo que tengas en la cabeza. */
-interface Props { programa?: string }
-const { programa } = Astro.props;
+interface Props { programa?: string; cierre?: { titular: string; pregunta: string } }
+const { programa, cierre } = Astro.props;
 const opciones = [...(programa ? [programa] : []), 'Una web', 'Un programa', 'Un bot'].map((t) => ({ t, asunto: `Quiero ${t === programa ? t : t.toLowerCase()}` }));
 const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
 ---
@@ -17,15 +17,15 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
   <p-manchas>
     <canvas aria-hidden="true"></canvas>
     <div class:list={['dentro', { corto: !escribir && !vias.length }]}>
-      <h2 class="titulo t2" data-sube>{programa ? <>¿Te lo dejo<br />funcionando?</> : <>¿Qué tienes<br />en la cabeza?</>}</h2>
+      <h2 class="titulo t2" data-sube>{cierre ? cierre.titular : programa ? <>¿Te lo dejo<br />funcionando?</> : <>¿Qué tienes<br />en la cabeza?</>}</h2>
       {escribir && (
         <p-idea-mia data-correo={contacto.correo} data-sube>
           <fieldset>
             <legend class="oculto">¿Qué necesitas?</legend>
             {opciones.map((o) => <label><input type="radio" name="necesito" value={o.asunto} checked={o.t === programa} /><span>{o.t}</span></label>)}
           </fieldset>
-          <label for="idea" class="oculto">{programa ? 'Tu negocio' : 'Tu idea'}</label>
-          <textarea id="idea" rows="1" maxlength="140" placeholder={programa ? 'Cuéntame algo de tu negocio' : 'Escríbela aquí, aunque sea pequeña'}></textarea>
+          <label for="idea" class="oculto">{cierre ? cierre.pregunta : programa ? 'Tu negocio' : 'Tu idea'}</label>
+          <textarea id="idea" rows="1" maxlength="140" placeholder={cierre ? cierre.pregunta : programa ? 'Cuéntame algo de tu negocio' : 'Escríbela aquí, aunque sea pequeña'}></textarea>
           <Boton href={`mailto:${contacto.correo}`} flecha="blanco" data-enviar>{programa ? 'Escribirme' : 'Mandármela por correo'}</Boton>
         </p-idea-mia>
       )}

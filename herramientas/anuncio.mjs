@@ -2,6 +2,7 @@
  * Prepara el anuncio de un programa para la web.
  *
  *   npm run anuncio -- <nombre-corto> <vídeo.mp4> [vídeo vertical.mp4] [--portada 7]
+ *   npm run anuncio -- <nombre-corto> --vertical <vídeo vertical.mp4> [--portada 7]     si solo hay vertical
  *
  * Deja en public/videos el anuncio con sonido, una copia pequeña y muda para la página
  * de inicio, y la imagen que se ve antes de darle a reproducir (el segundo de --portada).
@@ -16,9 +17,10 @@ import ffmpeg from 'ffmpeg-static';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), i = args.indexOf('--portada');
 const portada = i < 0 ? '7' : args.splice(i, 2)[1];
-const [slug, video, vertical] = args;
+const j = args.indexOf('--vertical'), soloVertical = j < 0 ? undefined : args.splice(j, 2)[1];
+const [slug, video, vertical = soloVertical] = args;
 
-if (!slug || !video || !existsSync(path.join(raiz, 'src/programas', `${slug}.md`))) {
+if (!slug || !(video || vertical) || !existsSync(path.join(raiz, 'src/programas', `${slug}.md`))) {
   console.log('Uso: npm run anuncio -- <nombre-corto> <vídeo.mp4> [vídeo vertical.mp4] [--portada 7]\nEl nombre corto es el de su ficha en src/programas.');
   process.exit(1);
 }
@@ -33,9 +35,11 @@ const imagen = ['-c:v', 'libx264', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-m
 const conSonido = [...imagen, '-crf', '24', '-c:a', 'aac', '-b:a', '128k'];
 const foto = ['-frames:v', '1', '-q:v', '4'];
 
-await lanza('-i', video, ...conSonido, salida('.mp4'));
-await lanza('-i', video, '-vf', 'scale=1100:-2,fps=30', ...imagen, '-crf', '29', '-an', salida('-corto.mp4'));
-await lanza('-ss', portada, '-i', video, ...foto, salida('.jpg'));
+if (video) {
+  await lanza('-i', video, ...conSonido, salida('.mp4'));
+  await lanza('-i', video, '-vf', 'scale=1100:-2,fps=30', ...imagen, '-crf', '29', '-an', salida('-corto.mp4'));
+  await lanza('-ss', portada, '-i', video, ...foto, salida('.jpg'));
+}
 if (vertical) {
   await lanza('-i', vertical, ...conSonido, salida('-vertical.mp4'));
   await lanza('-ss', portada, '-i', vertical, ...foto, salida('-vertical.jpg'));

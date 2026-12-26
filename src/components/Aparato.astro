@@ -1,15 +1,20 @@
 ---
 import { Picture } from 'astro:assets';
 import { captura } from '../lib';
-/** Una pantalla de un programa dentro de su aparato. Lo que se ponga dentro (un vídeo) va encima de la pantalla. */
-interface Props { programa: string; vista: 'tableta' | 'movil'; n?: number; alt?: string; tam: string; class?: string; [x: string]: unknown }
+/** Una pantalla de un programa dentro de su aparato: tableta, móvil, ventana del navegador o el panel suelto. Lo que se ponga dentro (un vídeo) va encima de la pantalla. */
+interface Props { programa: string; vista: 'tableta' | 'movil' | 'ventana' | 'panel'; n?: number; alt?: string; tam: string; class?: string; [x: string]: unknown }
 const { programa, vista, n = 1, alt = '', tam, class: clase, ...resto } = Astro.props;
+const alta = vista === 'movil' || vista === 'panel';
 ---
-<div class:list={['aparato', vista, clase]} {...resto}><div class="cristal"><Picture src={captura(programa, vista, n)} formats={['avif', 'webp']} widths={vista === 'movil' ? [390, 780] : [800, 1500, 2360]} sizes={tam} alt={alt} loading="lazy" /><slot /></div></div>
+<div class:list={['aparato', vista, clase]} {...resto}><div class="cristal"><Picture src={captura(programa, vista, n)} formats={['avif', 'webp']} widths={alta ? [390, 780] : [800, 1500, 2360]} sizes={tam} alt={alt} loading="lazy" /><slot /></div></div>
 <style>
   .aparato { container-type: inline-size; }
   .cristal { position: relative; overflow: hidden; background: #0c1226; border: solid #0c1226; box-shadow: 0 1.4rem 3.5rem -0.6rem rgb(5 9 30 / 0.45); }
   .cristal :global(img), .cristal :global(video) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .tableta .cristal { aspect-ratio: 1.6; border-width: 1.6cqw; border-radius: 3.4cqw; } .movil .cristal { aspect-ratio: 0.476; border-width: 3cqw; border-radius: 13cqw; }
+  /* La ventana lleva arriba su barra con los tres botones; el panel va tal cual, sin marco. */
+  .ventana .cristal { aspect-ratio: 1.528; padding-top: 3cqw; border: 0; border-radius: 1.8cqw; background: radial-gradient(circle, #ff6057 0.46cqw, transparent 0.52cqw) 0.9cqw 0 / 1.5cqw 3cqw no-repeat, radial-gradient(circle, #ffbd2e 0.46cqw, transparent 0.52cqw) 2.4cqw 0 / 1.5cqw 3cqw no-repeat, radial-gradient(circle, #28c840 0.46cqw, transparent 0.52cqw) 3.9cqw 0 / 1.5cqw 3cqw no-repeat, #e4e8f0; }
+  .ventana .cristal :global(video) { inset: 3cqw 0 0; height: calc(100% - 3cqw); }
+  .panel .cristal { aspect-ratio: 0.526; border: 0; border-radius: 7cqw; background: #fafafa; }
   .tableta :global(picture), .tableta :global(video) { border-radius: 1.8cqw; } .movil :global(picture) { border-radius: 10cqw; } .cristal :global(picture) { display: block; height: 100%; overflow: hidden; }
 </style>

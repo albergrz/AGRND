@@ -56,7 +56,7 @@ La web se reparte sola según cuántos trabajos haya: con pocos, cada uno pone v
 
 ## Añadir un programa
 
-Los programas (Corte y Caja y los que vengan) van aparte de las webs: salen en su sección de la portada y tienen su página en `/programas/<nombre-corto>`.
+Los programas (Corte y Caja, Apartado y los que vengan) van aparte de las webs: salen en su sección de la portada y tienen su página en `/programas/<nombre-corto>`.
 
 1. Copia `src/programas/corte-y-caja.md` con otro nombre y cambia los textos y el color. En `saber` di también lo que el programa no hace.
 2. Pon sus capturas en `src/capturas/<nombre-corto>/`: `tableta-1.jpg` (2360 × 1476) y un `movil-1.jpg`, `movil-2.jpg`… (780 × 1688) por cada cosa de la lista `hace`, en el mismo orden.
@@ -66,7 +66,17 @@ Los programas (Corte y Caja y los que vengan) van aparte de las webs: salen en s
 npm run anuncio -- corte-y-caja ../ruta/horizontal.mp4 ../ruta/vertical.mp4 --portada 7
 ```
 
-El vertical es opcional y sale en los móviles. `--portada` es el segundo del vídeo que se ve antes de darle a reproducir. No hay que tocar nada más: mientras no hay vídeo, en su sitio sale la tableta.
+El vertical es opcional y sale en los móviles. Si solo hay vertical (`npm run anuncio -- apartado --vertical ../ruta/vertical.mp4 --portada 8.8`), va al lado del texto. `--portada` es el segundo del vídeo que se ve antes de darle a reproducir. No hay que tocar nada más: mientras no hay vídeo, en su sitio sale la tableta.
+
+### Un programa que vive en el navegador
+
+Apartado es una extensión, así que no sale en una tableta sino en una ventana. En su ficha lleva `vive: navegador`, y sus imágenes son `ventana-1.jpg` y un `panel-1.jpg`, `panel-2.jpg`… por cada cosa que hace. Se graban solas, con la extensión de verdad dentro de un correo inventado:
+
+```bash
+npm run extension -- apartado ../apartado
+```
+
+Hace falta repetirlo cuando cambie el aspecto del panel. `--solo video`, `--solo ventana` o `--solo panel` repiten solo esa parte. `cierre`, en la ficha, cambia el titular y la pregunta del final de la página.
 
 Para que aparezca el botón «Probarlo», añade a la ficha la dirección donde está publicado: `prueba: https://…`.
 
