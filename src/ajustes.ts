@@ -15,6 +15,8 @@ export const contacto = {
   correo: 'info@agrndstudio.com',
   /** Lo que prometes junto al formulario. El correo que te llega te recuerda hasta cuándo tienes. */
   promesa: 'Contesto en menos de un día.',
+  /** Sale abajo del todo, junto a la chincheta. */
+  lugar: 'Madrid',
   x: 'agrndstudio', // solo el usuario, sin @
   instagram: 'agrndstudio', // solo el usuario, sin @
 };

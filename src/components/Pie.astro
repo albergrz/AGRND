@@ -43,7 +43,7 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
   </p-manchas>
   <p-firma data-lupa="0.16"><Crecida texto={marca.nombre} desde={0.36} /></p-firma>
   <div class="barra">
-    <span>{marca.nombre} {new Date().getFullYear()}</span>
+    <p class="firma"><span>{marca.nombre} {new Date().getFullYear()}</span>{contacto.lugar && <span class="lugar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 18.2S3.8 12.500 3.8 7.900a6.200 6.200 0 0 1 12.400 0C16.200 12.500 10 18.200 10 18.200Z" fill="var(--verde)" /><circle cx="10" cy="7.900" r="1.900" fill="var(--blanco)" /></svg>{contacto.lugar}</span>}</p>
     <nav aria-label="Pie"><a href="/#trabajos">Trabajos</a><a href="/#programas">Programas</a><a href="/#que-hago" class="ancho">Qué hago</a><a href="#contenido" class="arriba">Volver arriba</a></nav>
   </div>
 </footer>
@@ -65,6 +65,7 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
   .aviso { font-size: 0.9rem; padding: 0.6rem 1rem; border: 2px dashed var(--tinta); border-radius: 1rem; background: var(--blanco); }
   p-firma { display: flex; line-height: 0; font-size: calc((100vw - 2 * var(--margen)) / 2.75); padding: 0.11em 0 0.06em; }
   .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem; border: 2px solid var(--tinta); border-radius: 1.8rem; padding: 0.4rem 0.45rem 0.4rem 1.5rem; font-weight: 560; font-size: 0.95rem; }
+  .firma { display: flex; align-items: center; gap: 1.2rem; } .lugar { display: inline-flex; align-items: center; gap: 0.35rem; }
   .barra nav { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 2rem); } .barra a { padding-block: 0.6rem; } .arriba { background: var(--verde); border-radius: 1.3rem; padding-inline: 1.3rem; transition: padding 0.5s var(--crece); } .arriba:hover { padding-inline: 1.9rem; }
   @media (max-width: 767px) { .ancho { display: none; } .barra { justify-content: center; padding: 0.7rem 0.45rem 0.45rem; } .barra nav { width: 100%; justify-content: space-between; padding-left: 0.8rem; } }
 </style>
