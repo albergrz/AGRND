@@ -14,6 +14,18 @@ npm run preview  # sirve dist/ para probarla antes de subirla
 npm run check    # comprueba tipos
 ```
 
+## El próximo lanzamiento
+
+Lo primero que se ve al entrar es lo próximo que va a salir: su teaser, y un hueco para dejar el correo. Cada persona que se apunta te llega por correo con el asunto «Lista de Apartado: su@correo.es». El día que salga, busca «Lista de Apartado» en tu Gmail y ahí están todos.
+
+Para cambiarlo por el siguiente:
+
+```bash
+npm run lanzamiento -- <nombre-corto> <teaser vertical.mp4> <portada.png>
+```
+
+y pon su nombre y su frase en `lanzamiento`, en `src/ajustes.ts`. Cuando ya se pueda instalar o comprar, escribe la dirección en `enlace`: el hueco del correo se cambia por un botón. Si no hay nada próximo, pon `null` y la web empieza por el titular.
+
 ## Añadir un trabajo
 
 Un solo comando:
@@ -86,7 +98,7 @@ Para que aparezca el botón «Probarlo», añade a la ficha la dirección donde 
 - `src/components/Oficios.astro`: la sección «¿Te suena?», con los tres servicios (webs, programas y bots). Las frases y los textos están al principio del archivo; las imágenes de webs y del programa salen solas de lo que haya en el portafolio.
 - `src/components/Proceso.astro`: los tres pasos de «De una frase a la pantalla».
 - `src/components/Pie.astro`: el formulario de contacto. Lo que se elige («Una web», «Un programa», «Un bot») es el asunto del correo que te llega. «Contesto en menos de un día» se cambia en `src/ajustes.ts`.
-- `api/pide.js`: recibe el formulario en Vercel y te lo manda a info@agrndstudio.com con Resend. Necesita la variable `RESEND_LLAVE` en Vercel. `npm run prueba` lo comprueba sin mandar ningún correo de verdad.
+- `api/pide.js`: recibe los dos formularios (contacto y «Avísame») en Vercel y te los manda a info@agrndstudio.com con Resend. Necesita la variable `RESEND_LLAVE` en Vercel. `npm run prueba` lo comprueba sin mandar ningún correo de verdad.
 - `src/styles/global.css`: los colores (arriba del todo), la letra y los márgenes. Las manchas del final usan los mismos colores.
 - `src/scripts/secciones.ts`: el movimiento de cada sección. `lupa.ts` hace crecer las letras bajo el ratón y `manchas.ts` dibuja el fondo del cierre.
 

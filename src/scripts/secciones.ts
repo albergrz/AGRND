@@ -38,6 +38,68 @@ function alVer(el: Element, f: (dentro: boolean) => void) {
   return () => o.disconnect();
 }
 
+/** Manda un formulario a la web y devuelve lo que contesta. */
+async function mandar(form: HTMLFormElement, datos: Record<string, string>) {
+  const r = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos), signal: AbortSignal.timeout(15000) });
+  return { bien: r.ok, grave: r.status >= 500, ...(await r.json() as { texto?: string }) };
+}
+
+/** Lo próximo que lanza el estudio: el teaser en marcha y el hueco para dejar el correo. */
+class Lanzamiento extends Pieza {
+  montar({ quieto }: Condiciones) {
+    const v = this.$<HTMLVideoElement>('video'), pausa = this.$('[data-pausa]'), sonido = this.$('[data-sonido]'), form = this.querySelector<HTMLFormElement>('form'), alSalir: (() => void)[] = [];
+    const oye = (e: EventTarget, que: string, f: (e: Event) => void) => { e.addEventListener(que, f); alSalir.push(() => e.removeEventListener(que, f)); };
+    let parado = quieto, viendo = false;
+    const andar = () => { cargar(v, false); v.play().catch(() => {}); };
+    const pintar = () => {
+      this.classList.toggle('andando', !v.paused); this.classList.toggle('suena', !v.muted);
+      pausa.setAttribute('aria-label', v.paused ? 'Ver el vídeo' : 'Parar el vídeo'); sonido.setAttribute('aria-pressed', String(!v.muted)); sonido.querySelector('span')!.textContent = v.muted ? 'Con sonido' : 'Sin sonido';
+    };
+    for (const que of ['play', 'pause', 'volumechange']) oye(v, que, pintar);
+    const alternar = () => { parado = !v.paused; if (parado) v.pause(); else andar(); };
+    oye(pausa, 'click', alternar); oye(v, 'click', alternar);
+    // Con sonido se ve desde el principio.
+    oye(sonido, 'click', () => { v.muted = !v.muted; if (!v.muted) { cargar(v, false); v.currentTime = 0; parado = false; andar(); } });
+    alSalir.push(alVer(v, (d) => { viendo = d; if (!viendo) v.pause(); else if (!parado) andar(); }), () => { v.pause(); v.muted = true; pintar(); });
+
+    if (form) {
+      const correo = this.$<HTMLInputElement>('#avisa'), fallo = this.$('.fallo'), hecho = this.$('.hecho');
+      let enviando = false;
+      const avisar = (texto: string, conCorreo = false) => {
+        fallo.textContent = texto;
+        if (!conCorreo || !fallo.dataset.correo) return;
+        const a = document.createElement('a');
+        a.href = `mailto:${fallo.dataset.correo}?subject=${encodeURIComponent(`Avísame de ${form.aviso.value}`)}`; a.textContent = fallo.dataset.correo;
+        fallo.append(' Prueba otra vez o escríbeme a ', a, '.');
+      };
+      oye(form, 'submit', async (e) => {
+        e.preventDefault();
+        if (enviando) return;
+        avisar('');
+        if (!correo.value.trim() || !correo.checkValidity()) { avisar(correo.value.trim() ? 'Revisa tu correo: así no te llegaría.' : 'Escribe tu correo y te aviso.'); correo.focus(); return; }
+        enviando = true; form.setAttribute('aria-busy', 'true');
+        try {
+          const d = Object.fromEntries(new FormData(form)) as Record<string, string>, r = await mandar(form, d);
+          if (r.bien) {
+            this.$('[data-suyo]').textContent = d.correo.trim(); form.classList.add('oculta'); form.inert = true; hecho.hidden = false; hecho.focus({ preventScroll: true });
+            if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 30, scale: 0.7, transformOrigin: '0 100%' }, { opacity: 1, y: 0, scale: 1, duration: 1, stagger: 0.12, ease: ELASTICO });
+          } else avisar(r.texto ?? 'No te he podido apuntar.', r.grave);
+        } catch { avisar('No te he podido apuntar.', true); }
+        enviando = false; form.removeAttribute('aria-busy');
+      });
+    }
+
+    if (!quieto) {
+      const letras = this.$$('.l'), linea = this.$('.letras');
+      gsap.set(linea, { opacity: 1 });
+      gsap.fromTo(letras, { scale: 0 }, { scale: 1, duration: 1.4, ease: ELASTICO, stagger: 0.06, delay: 0.1, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete linea.dataset.ocupada; } });
+      gsap.to(this.$('.cine'), { scale: 1, duration: 1.4, ease: ELASTICO, delay: 0.05 });
+      gsap.fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, delay: 0.3 });
+    }
+    return () => { alSalir.forEach((f) => f()); this.$('.letras').dataset.ocupada = '1'; };
+  }
+}
+
 /** Portada: la última línea crece letra a letra y la caja pequeña crece con el scroll hasta llenar la pantalla. */
 class Crece extends Pieza {
   montar({ movil, quieto }: Condiciones) {
@@ -89,13 +151,16 @@ class Crece extends Pieza {
 
     const letras = this.$$('.ultima .l'), ultima = this.$('.ultima');
     gsap.set(this.$$('.linea > span'), { opacity: 1 });
-    gsap.from(this.$$('.linea > span:not(.l)'), { yPercent: 110, duration: 1.2, stagger: 0.1, delay: 0.1 });
-    gsap.fromTo(letras, { scale: 0.0 }, { scale: 1, duration: 1.5, ease: ELASTICO, stagger: 0.075, delay: 0.5, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete ultima.dataset.ocupada; } });
-    gsap.fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, delay: 0.55 });
-    gsap.to(est, { entrada: 1, duration: 1.5, ease: ELASTICO, delay: 0.75, onUpdate: pintar });
+    // Si por encima está el lanzamiento, espera a que se llegue hasta aquí.
+    const entrada = gsap.timeline({ paused: true }), llega = new IntersectionObserver(([e]) => { if (e.isIntersecting) { entrada.play(); llega.disconnect(); } }, { rootMargin: '0px 0px -10% 0px' });
+    entrada.from(this.$$('.linea > span:not(.l)'), { yPercent: 110, duration: 1.2, stagger: 0.1 }, 0.1);
+    entrada.fromTo(letras, { scale: 0.0 }, { scale: 1, duration: 1.5, ease: ELASTICO, stagger: 0.075, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete ultima.dataset.ocupada; } }, 0.5);
+    entrada.fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55);
+    entrada.to(est, { entrada: 1, duration: 1.5, ease: ELASTICO, onUpdate: pintar }, 0.75);
+    llega.observe(this.$('h1'));
 
     return () => {
-      st.kill(); noVer(); turno?.kill();
+      st.kill(); noVer(); llega.disconnect(); turno?.kill();
       videos.forEach((v) => { v.removeEventListener('ended', siguiente); v.pause(); });
       for (const e of [caja, hero, pies, hueco, ...capas]) e.removeAttribute('style');
       ultima.dataset.ocupada = '1';
@@ -394,12 +459,11 @@ class IdeaMia extends Pieza {
       if (!correo.value.trim() || !correo.checkValidity()) { avisar(correo.value.trim() ? 'Revisa tu correo: así no podría contestarte.' : 'Déjame tu correo para poder contestarte.'); correo.focus(); return; }
       enviando = true; form.setAttribute('aria-busy', 'true');
       try {
-        const r = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(15000) });
-        const { texto } = await r.json() as { texto?: string };
-        if (r.ok) {
+        const { bien, grave, texto } = await mandar(form, d);
+        if (bien) {
           this.$('[data-suyo]').textContent = d.correo.trim(); form.reset(); crecer(); form.classList.add('oculta'); form.inert = true; hecho.hidden = false; hecho.focus({ preventScroll: true });
           if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 40, scale: 0.7, transformOrigin: '0 100%' }, { opacity: 1, y: 0, scale: 1, duration: 1, stagger: 0.12, ease: ELASTICO });
-        } else avisar(texto ?? 'No se ha podido enviar.', r.status >= 500);
+        } else avisar(texto ?? 'No se ha podido enviar.', grave);
       } catch { avisar('No se ha podido enviar.', true); }
       enviando = false; form.removeAttribute('aria-busy');
     };
@@ -452,6 +516,7 @@ class Sube extends Pieza {
   }
 }
 
+definir('p-lanzamiento', Lanzamiento);
 definir('p-crece', Crece);
 definir('p-relleno', Relleno);
 definir('p-escalera', Escalera);

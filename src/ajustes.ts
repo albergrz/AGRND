@@ -10,6 +10,25 @@ export const marca = {
   descripcion: 'Webs, programas para negocios y bots a medida. Tú traes la idea y yo la hago crecer. Mira lo que he hecho.',
 };
 
+export interface Lanzamiento {
+  /** Nombre corto: con él se encuentran su teaser y su portada. */
+  id: string;
+  nombre: string;
+  frase: string;
+  /** Su página, si la tiene. */
+  ficha?: string;
+  /** Cuando ya se pueda instalar o comprar, pon aquí la dirección: el hueco del correo se cambia por un botón. */
+  enlace?: string;
+  boton?: string;
+}
+/** Lo primero que se ve al entrar. El vídeo se prepara con `npm run lanzamiento`. Con null, la web empieza por el titular. */
+export const lanzamiento: Lanzamiento | null = {
+  id: 'apartado',
+  nombre: 'Apartado',
+  frase: 'Tu Gmail, ordenado solo. Enciendes lo que quieras y cada correo se va a su sitio.',
+  ficha: '/programas/apartado',
+};
+
 /** Rellena lo que quieras enseñar. Lo que quede vacío no aparece en la web publicada. */
 export const contacto = {
   correo: 'info@agrndstudio.com',

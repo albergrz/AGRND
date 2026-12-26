@@ -54,6 +54,14 @@ falla = 500; mira('si el correo falla, lo dice', (await manda(bueno)).status ===
 falla = 409; mira('si repite algo que ya llegó, no le sale un error', (await manda(bueno)).status === 200); falla = 0;
 s = await manda(new URLSearchParams(bueno).toString(), { 'content-type': 'application/x-www-form-urlencoded' }); mira('funciona sin JavaScript', s.status === 200 && (await s.text()).includes('Recibido'));
 s = await manda({ ...bueno, idea: 'uno\ndos', necesito: 'x\nBcc: y@z.es' }); mira('el asunto va en una sola línea', !buzon.at(-1).subject.includes('\n'));
+const apunta = { aviso: 'Apartado', correo: 'luis@ejemplo.es' }, llevo = buzon.length;
+s = await manda(apunta); const a = buzon.at(-1); mira('«Avísame» te llega con el correo a la vista', s.status === 200 && buzon.length === llevo + 1 && a.to[0] === 'info@agrndstudio.com' && a.subject === 'Lista de Apartado: luis@ejemplo.es' && a.reply_to === apunta.correo && a.html.includes('luis@ejemplo.es'));
+await manda({ ...apunta, correo: 'Luis@ejemplo.es' }); mira('apuntarse dos veces lleva la misma huella', buzon.at(-1).huella === a.huella);
+const van2 = buzon.length; mira('sin un correo que valga no se apunta', (await manda({ ...apunta, correo: 'luis' })).status === 400 && (await manda({ aviso: 'Apartado' })).status === 400); mira('un robot tampoco se apunta', (await manda({ ...apunta, empresa: 'x' })).status === 200 && buzon.length === van2);
+s = await manda({ ...apunta, aviso: '<b>x</b>\nBcc: y@z.es' }); mira('en el aviso tampoco se cuela código', !buzon.at(-1).subject.includes('\n') && !buzon.at(-1).html.includes('<b>x'));
+s = await manda(new URLSearchParams(apunta).toString(), { 'content-type': 'application/x-www-form-urlencoded' }); mira('«Avísame» funciona sin JavaScript', s.status === 200 && (await s.text()).includes('Apuntado'));
+falla = 500; mira('si no se puede apuntar, lo dice', (await manda(apunta)).status === 502); falla = 0;
+const cola = []; for (let i = 0; i < 27; i++) cola.push((await manda({ ...apunta, correo: `p${i}@ejemplo.es` }, { 'x-forwarded-for': '8.8.4.4' })).status); mira('caben 25 personas seguidas desde la misma red', cola.filter((x) => x === 200).length === 25 && cola.at(-1) === 429);
 const seguidas = []; for (let i = 0; i < 7; i++) seguidas.push((await manda({ ...bueno, idea: `n${i}` }, { 'x-forwarded-for': '9.9.9.9' })).status);
 mira('a la sexta seguida, para', seguidas.join() === '200,200,200,200,200,429,429');
 console.log(mal ? `\n${mal} mal` : '\nTodo bien');

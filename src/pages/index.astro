@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Lanzamiento from '../components/Lanzamiento.astro';
 import Portada from '../components/Portada.astro';
 import Escalera from '../components/Escalera.astro';
 import Lista from '../components/Lista.astro';
@@ -8,7 +9,7 @@ import Programas from '../components/Programas.astro';
 import Oficios from '../components/Oficios.astro';
 import Proceso from '../components/Proceso.astro';
 import Pie from '../components/Pie.astro';
-import { marca } from '../ajustes';
+import { lanzamiento, marca } from '../ajustes';
 import { captura, programas, trabajos, vistas } from '../lib';
 
 const todos = await trabajos(), hechos = await programas();
@@ -24,7 +25,8 @@ const imagen = (hueco: string) => {
 const trozos = marca.presentacion.split(/(\[web\]|\[programa\])|\s+/).filter((t) => !!t).map((t) => (t.startsWith('[') ? { foto: imagen(t) } : { palabra: t, foto: undefined }));
 ---
 <Base titulo={`${marca.nombre}. ${marca.titular.join(' ')}`} descripcion={marca.descripcion}>
-  <Portada trabajos={elegidos.slice(0, 4)} />
+  {lanzamiento && <Lanzamiento lanza={lanzamiento} />}
+  <Portada trabajos={elegidos.slice(0, 4)} primera={!lanzamiento} />
 
   <p-relleno>
     <p class="titulo">{trozos.map((t, i) => <>{t.foto

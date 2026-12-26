@@ -6,11 +6,11 @@ import Flecha from './Flecha.astro';
 import { marca } from '../ajustes';
 import { captura } from '../lib';
 
-interface Props { trabajos: CollectionEntry<'trabajos'>[] }
-const { trabajos } = Astro.props;
+interface Props { trabajos: CollectionEntry<'trabajos'>[]; /** Si es lo primero de la página, su imagen se carga la primera */ primera?: boolean }
+const { trabajos, primera = true } = Astro.props;
 const lineas = marca.titular;
 ---
-<p-crece>
+<p-crece id="estudio">
   <div class="fijo">
     <div class="hero">
       <div class="arriba">
@@ -30,7 +30,7 @@ const lineas = marca.titular;
     <div class="caja">
       {trabajos.map((t, i) => (
         <div class:list={['capa', { activa: i === 0 }]}>
-          <Picture src={captura(t.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[640, 1440]} sizes="(max-width: 767px) 40vw, 100vw" alt={i === 0 ? `La web de ${t.data.nombre}` : ''} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          <Picture src={captura(t.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[640, 1440]} sizes="(max-width: 767px) 40vw, 100vw" alt={i === 0 ? `La web de ${t.data.nombre}` : ''} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 && primera ? 'high' : 'auto'} />
           <video muted playsinline preload="none" data-src={`/videos/${t.id}-escritorio.mp4`} data-movil={`/videos/${t.id}-movil.mp4`} aria-hidden="true" tabindex="-1"></video>
         </div>
       ))}

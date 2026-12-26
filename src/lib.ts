@@ -4,7 +4,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 const capturas = import.meta.glob<{ default: ImageMetadata }>('/src/capturas/**/*.jpg', { eager: true });
 
-export type Vista = 'escritorio' | 'tableta' | 'movil' | 'ventana' | 'panel';
+export type Vista = 'escritorio' | 'tableta' | 'movil' | 'ventana' | 'panel' | 'teaser';
 
 /** Captura n (1 a 5) de un trabajo o de un programa. */
 export function captura(trabajo: string, vista: Vista, n: number) {

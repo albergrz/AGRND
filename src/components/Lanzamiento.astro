@@ -1,0 +1,80 @@
+---
+/** Lo primero que se ve al entrar: lo próximo que lanza el estudio, con su teaser y un hueco para dejar el correo. */
+import { Picture } from 'astro:assets';
+import Boton from './Boton.astro';
+import Flecha from './Flecha.astro';
+import { contacto, type Lanzamiento } from '../ajustes';
+import { captura } from '../lib';
+
+interface Props { lanza: Lanzamiento }
+const { lanza } = Astro.props;
+---
+<section id="lanzamiento" aria-labelledby="lanzamiento-t">
+  <p-lanzamiento>
+    <div class="cabeza">
+      <p class="chapa" data-entra>{lanza.enlace ? 'Recién lanzado' : 'Próximo lanzamiento'}</p>
+      <h2 class="titulo" id="lanzamiento-t" aria-label={lanza.nombre} style={`--n:${lanza.nombre.length}`}><span class="letras" aria-hidden="true" data-lupa="0.2" data-ocupada="1">{[...lanza.nombre].map((c) => <span class="l">{c === ' ' ? '\u00a0' : c}</span>)}</span></h2>
+    </div>
+
+    <div class="cine">
+      <Picture src={captura(lanza.id, 'teaser', 1)} formats={['avif', 'webp']} widths={[540, 810, 1080]} sizes="(max-width: 767px) 92vw, 40vw" alt="" loading="eager" fetchpriority="high" />
+      <video muted loop playsinline preload="none" data-src={`/videos/${lanza.id}-teaser.mp4`} aria-label={`Teaser de ${lanza.nombre}`}></video>
+      <div class="mandos">
+        <button type="button" data-pausa aria-label="Ver el vídeo"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="ver" d="M8 5.200v13.600a.8.800 0 0 0 1.200.700l11-6.800a.8.800 0 0 0 0-1.400l-11-6.800A.8.800 0 0 0 8 5.200Z" /><path class="parar" d="M7 5h3.400v14H7zM13.600 5H17v14h-3.400z" /></svg></button>
+        <button type="button" data-sonido aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor" /><path class="ondas" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600" /><path class="mudo" d="m16 9.500 5 5m0-5-5 5" /></svg><span>Con sonido</span></button>
+      </div>
+    </div>
+
+    <div class="apuntate">
+      <p class="t3 frase" data-entra>{lanza.frase}{lanza.ficha && <> <a class="ficha" href={lanza.ficha}>Míralo por dentro</a></>}</p>
+      {lanza.enlace
+        ? <p data-entra><Boton href={lanza.enlace} fuera>{lanza.boton ?? 'Ya puedes probarlo'}<span class="oculto">, en otra pestaña</span></Boton></p>
+        : <div class="lista" data-entra>
+            <form action="/api/pide" method="post" novalidate>
+              <input type="hidden" name="aviso" value={lanza.nombre} />
+              <label for="avisa" class="oculto">Tu correo</label>
+              <div class="fila"><input id="avisa" type="email" name="correo" maxlength="200" autocomplete="email" enterkeyhint="send" autocapitalize="off" spellcheck="false" placeholder="Tu correo" required aria-describedby="avisa-p" /><button type="submit">Avísame<Flecha /></button></div>
+              <p class="trampa" aria-hidden="true"><label>No rellenes esto <input type="text" name="empresa" tabindex="-1" autocomplete="off" /></label></p>
+              <p class="fallo" role="alert" data-correo={contacto.correo}></p>
+              <p id="avisa-p">Te escribo cuando salga. Nada más.</p>
+            </form>
+            <div class="hecho" tabindex="-1" hidden><p class="titulo">¡Apuntado!</p><p>El día que salga te escribo a <b data-suyo></b>.</p></div>
+          </div>}
+    </div>
+  </p-lanzamiento>
+  <a class="sigue" href="#estudio"><i><Flecha giro={90} /></i>Conoce el estudio</a>
+</section>
+<style>
+  section { padding: var(--margen) var(--margen) 0; --relleno: clamp(0.9rem, 2vw, 2rem); }
+  p-lanzamiento { position: relative; display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; column-gap: clamp(1.6rem, 5vw, 6rem); min-height: min(100svh - 2 * var(--margen) - 3.4rem, 78vw); padding: 5rem var(--relleno) var(--relleno) calc(var(--sangria) - var(--margen)); border-radius: var(--radio); background: radial-gradient(70% 90% at 100% 100%, var(--verde), transparent 75%), var(--lima); overflow: clip; }
+
+  .cabeza { container-type: inline-size; align-self: start; padding-top: clamp(0rem, 14svh - 4rem, 4.4rem); } .chapa { background: var(--tinta); color: var(--blanco); }
+  h2 { margin: 0.14em 0 0 -0.04em; font-size: min(calc(100cqw / (var(--n) * 0.66)), 21svh); line-height: 1; letter-spacing: -0.05em; }
+  .letras { display: inline-flex; } .l { display: block; transform-origin: 50% 82%; }
+
+  .cine { grid-area: 1 / 2 / 3; align-self: start; position: relative; width: max(13rem, min(38vw, calc((100svh - 2 * var(--margen) - 8.4rem - var(--relleno)) * 9 / 16))); aspect-ratio: 9 / 16; border-radius: calc(var(--radio) - var(--relleno) * 0.55); overflow: hidden; background: #ececef; transform-origin: 100% 100%; }
+  .cine :global(picture), .cine :global(img), video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 33%; } video { opacity: 0; transition: opacity 0.35s; } video:global(.viva) { opacity: 1; }
+  .mandos { position: absolute; left: 0.8rem; bottom: 0.8rem; display: flex; gap: 0.4rem; } .mandos button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; border-radius: 0.95rem; background: var(--blanco); font-weight: 560; font-size: 0.92rem; box-shadow: 0 0.3rem 1rem rgb(20 40 26 / 0.18); transition: border-radius 0.5s, padding 0.5s var(--crece); } [data-sonido] { padding: 0 1.05rem 0.1rem 0.85rem; } [data-sonido]:hover { padding-inline: 1.15rem 1.35rem; border-radius: 1.4rem; }
+  .parar, .ondas { display: none; } p-lanzamiento:global(.andando) .parar, p-lanzamiento:global(.suena) .ondas { display: inline; } p-lanzamiento:global(.andando) .ver, p-lanzamiento:global(.suena) .mudo { display: none; }
+
+  .apuntate { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 33rem; padding: 2rem 0 clamp(0.4rem, 3svh, 2.4rem); }
+  .frase { line-height: 1.28; font-weight: 480; font-stretch: 108%; letter-spacing: -0.012em; } .ficha { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; } .ficha:hover { text-decoration-thickness: 4px; }
+  .lista { display: grid; grid-template-columns: minmax(0, 1fr); } .lista > * { grid-area: 1 / 1; } form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; align-content: start; } form[aria-busy=true] .fila { opacity: 0.55; } .oculta { visibility: hidden; }
+  .fila { display: flex; gap: 0.35rem; } .fila input { flex: 1; min-width: 0; min-height: 3.6rem; padding: 0 1.3rem 0.1rem; border: 0; border-radius: 1.15rem; background: var(--blanco); color: inherit; font: inherit; font-size: max(1.1rem, 16px); font-weight: 560; } .fila input::placeholder { color: var(--suave); opacity: 1; } .fila input:focus-visible { outline-offset: -3px; border-radius: 1.15rem; }
+  .fila button { display: flex; align-items: center; gap: 0.7rem; padding: 0 1.4rem 0.1rem 1.6rem; border-radius: 1.15rem; background: var(--tinta); color: var(--blanco); font-weight: 560; transition: padding 0.5s var(--crece), border-radius 0.5s; } .fila button:hover { padding-inline: 1.9rem 1.7rem; border-radius: 1.6rem; }
+  .trampa { position: absolute; left: -200vw; } .fallo { font-weight: 560; padding: 0.6rem 1.1rem; border-radius: 1rem; background: var(--blanco); } .fallo:empty { display: none; } .fallo :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .hecho { display: grid; gap: 0.35rem; align-content: start; } .hecho[hidden] { display: none; } .hecho .titulo { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); } .hecho b { overflow-wrap: anywhere; }
+
+  .sigue { display: flex; width: max-content; align-items: center; gap: 0.7rem; height: 3.4rem; margin-left: calc(var(--sangria) - var(--margen)); font-weight: 560; } .sigue i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--verde); transition: scale 0.6s var(--crece); } .sigue i :global(svg) { width: 1.05rem; } .sigue:hover i { scale: 1.3; }
+
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .cine { transform: scale(0.82); } :global(.js) .letras, :global(.js) [data-entra] { opacity: 0; } }
+
+  @media (max-width: 767px) {
+    p-lanzamiento { grid-template: auto auto auto / minmax(0, 1fr); min-height: 0; padding: 4.7rem var(--relleno) 1.2rem; row-gap: 0.8rem; }
+    .cabeza { padding: 0 0.3rem; } h2 { font-size: calc(100cqw / (var(--n) * 0.66)); }
+    /* Recortado a 4:5 no se pierde ningún texto del teaser, y el hueco del correo entra en la primera pantalla. */
+    .cine { grid-area: auto; justify-self: center; width: auto; max-width: 100%; aspect-ratio: 4 / 5; height: min(calc((100vw - 2 * var(--margen) - 2 * var(--relleno)) * 1.25), max(19rem, 100svh - 18.8rem)); border-radius: 1.25rem; transform-origin: 50% 100%; } .mandos { inset: auto 0.5rem 0.5rem; justify-content: space-between; } .mandos button { min-height: 2.35rem; min-width: 2.35rem; border-radius: 0.8rem; font-size: 0.85rem; } [data-sonido] { padding: 0 0.8rem 0.05rem 0.65rem; } .mandos svg { width: 1.05rem; }
+    .apuntate { padding: 0; gap: 0.9rem; max-width: none; } .frase { order: 2; padding: 0 0.3rem; font-size: 1.12rem; } form > p, .hecho { padding-inline: 0.3rem; } .fila input { padding-inline: 1.1rem; }
+    .sigue { display: none; }
+  }
+</style>
