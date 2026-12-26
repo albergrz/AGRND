@@ -19,15 +19,19 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
     <div class:list={['dentro', { corto: !escribir && !vias.length }]}>
       <h2 class="titulo t2" data-sube>{programa ? <>¿Te lo dejo<br />funcionando?</> : <>¿Qué tienes<br />en la cabeza?</>}</h2>
       {escribir && (
-        <p-idea-mia data-correo={contacto.correo} data-sube>
+        <p-idea-mia data-sube><form action="/api/pide" method="post" novalidate>
           <fieldset>
             <legend class="oculto">¿Qué necesitas?</legend>
             {opciones.map((o) => <label><input type="radio" name="necesito" value={o.asunto} checked={o.t === programa} /><span>{o.t}</span></label>)}
           </fieldset>
           <label for="idea" class="oculto">{programa ? 'Tu negocio' : 'Tu idea'}</label>
-          <textarea id="idea" rows="1" maxlength="140" placeholder={programa ? 'Cuéntame algo de tu negocio' : 'Escríbela aquí, aunque sea pequeña'}></textarea>
-          <Boton href={`mailto:${contacto.correo}`} flecha="blanco" data-enviar>{programa ? 'Escribirme' : 'Mandármela por correo'}</Boton>
-        </p-idea-mia>
+          <textarea id="idea" rows="1" name="idea" maxlength="600" enterkeyhint="next" placeholder={programa ? 'Cuéntame algo de tu negocio' : 'Escríbela aquí, aunque sea pequeña'}></textarea>
+          <label for="correo" class="oculto">Tu correo</label>
+          <input id="correo" type="email" name="correo" maxlength="200" autocomplete="email" enterkeyhint="send" autocapitalize="off" spellcheck="false" placeholder="Tu correo, para contestarte" required aria-describedby="promesa" />
+          <p class="trampa" aria-hidden="true"><label>No rellenes esto <input type="text" name="empresa" tabindex="-1" autocomplete="off" /></label></p>
+          <p class="fallo" role="alert" data-correo={contacto.correo}></p>
+          <div class="manda"><Boton flecha="blanco" data-enviar>Enviar</Boton><p id="promesa"><b>{contacto.promesa}</b> Solo uso tu correo para eso.</p></div>
+        </form><div class="hecho" tabindex="-1" hidden><p class="titulo t2">¡Recibido!</p><p class="t3">Te escribo a <b data-suyo></b> en menos de un día.</p></div></p-idea-mia>
       )}
       {(contacto.correo || vias.length > 0) && <p class="vias" data-sube>
         {contacto.correo && <a class="enlace" href={`mailto:${contacto.correo}`}>{contacto.correo}</a>}
@@ -49,9 +53,13 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .dentro { position: relative; min-height: min(82svh, 50rem); padding: clamp(4.4rem, 5.4vw, 6rem) calc(var(--sangria) - var(--margen)) clamp(2.4rem, 5.4vw, 6rem); display: flex; flex-direction: column; align-items: flex-start; gap: 1.6rem; }
   .corto { min-height: min(60svh, 30rem); }
-  p-idea-mia { display: grid; gap: 1.4rem; width: 100%; justify-items: start; margin-top: auto; }
-  textarea { width: 100%; resize: none; overflow: hidden; font-size: 1.35rem; font-weight: 600; font-stretch: 125%; line-height: 1.08; letter-spacing: -0.02em; padding: 0.4em 0 0.35em; border-bottom: 3px solid var(--tinta); border-radius: 0; field-sizing: content; } textarea::placeholder { color: #35503b; opacity: 1; } textarea:focus { outline: none; } textarea:focus-visible { border-bottom-width: 6px; }
-  fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; } fieldset label { position: relative; cursor: pointer; } input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  p-idea-mia { display: grid; width: 100%; margin-top: auto; } p-idea-mia > * { grid-area: 1 / 1; } form { display: grid; gap: 1.4rem; justify-items: start; }
+  textarea, #correo { width: 100%; resize: none; overflow: hidden; font-size: 1.35rem; font-weight: 600; font-stretch: 125%; line-height: 1.08; letter-spacing: -0.02em; padding: 0.4em 0 0.35em; border-bottom: 3px solid var(--tinta); border-radius: 0; field-sizing: content; } textarea::placeholder, #correo::placeholder { color: #35503b; opacity: 1; } textarea:focus, #correo:focus { outline: none; } textarea:focus-visible, #correo:focus-visible { border-bottom-width: 6px; }
+  #correo { font: inherit; font-size: 1.35rem; font-weight: 600; font-stretch: 125%; color: inherit; background: none; border: 0; border-bottom: 3px solid var(--tinta); }
+  .trampa { position: absolute; left: -200vw; } .manda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.6rem; } .manda p { line-height: 1.35; } .manda b { font-weight: 620; }
+  .fallo { font-weight: 560; padding: 0.7rem 1.1rem; border-radius: 1rem; background: var(--blanco); } .fallo:empty { display: none; } .fallo :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .hecho { display: grid; gap: 0.8rem; align-content: start; padding-top: 1rem; } .hecho:focus { outline: none; } .hecho[hidden] { display: none; } .hecho b { overflow-wrap: anywhere; } .oculta { visibility: hidden; } form[aria-busy=true] .manda { opacity: 0.55; }
+  fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; } fieldset label { position: relative; cursor: pointer; } fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   fieldset span { display: grid; align-items: center; min-height: 2.9rem; padding: 0.3rem 1.25rem 0.4rem; border: 2px solid var(--tinta); border-radius: 1rem; font-weight: 560; transition: background-color 0.3s, color 0.3s, scale 0.5s var(--crece); } input:checked + span { background: var(--tinta); color: var(--blanco); } input:active + span { scale: 0.94; } input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 3px; }
   .vias { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; }
   .aviso { font-size: 0.9rem; padding: 0.6rem 1rem; border: 2px dashed var(--tinta); border-radius: 1rem; background: var(--blanco); }

@@ -1,6 +1,8 @@
 ---
 import { marca } from '../ajustes';
 import Crecida from './Crecida.astro';
+/** En las páginas de programas se pregunta por el programa; en las demás, por tu web. */
+const programa = Astro.url.pathname.startsWith('/programas');
 ---
 <header id="cabecera">
   <a href="/" class="nombre" aria-label={`${marca.nombre}, inicio`} data-lupa="0.35"><Crecida texto={marca.nombre} /></a>
@@ -8,7 +10,7 @@ import Crecida from './Crecida.astro';
     <a href="/#trabajos">Trabajos</a>
     <a href="/#programas" class="ancho">Programas</a>
     <a href="/#que-hago" class="ancho">Qué hago</a>
-    <a href="/#contacto" class="hablar">Contacto</a>
+    <a href="/#contacto" class="hablar" data-opcion={programa ? undefined : 'Quiero una web'}>{programa ? 'Contacto' : 'Pide la tuya'}</a>
   </nav>
 </header>
 <style>

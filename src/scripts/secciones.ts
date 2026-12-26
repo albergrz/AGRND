@@ -355,27 +355,49 @@ class Manchas extends Pieza {
   }
 }
 
-/** Lo que escribes crece según lo escribes, y se envía con tu programa de correo. */
+/** Lo que escribes crece según lo escribes, y al enviarlo me llega por correo. */
 class IdeaMia extends Pieza {
-  montar({ movil }: Condiciones) {
-    const caja = this.$<HTMLTextAreaElement>('textarea'), enviar = this.$<HTMLAnchorElement>('[data-enviar]');
+  montar({ movil, quieto }: Condiciones) {
+    const form = this.$<HTMLFormElement>('form'), caja = this.$<HTMLTextAreaElement>('textarea'), correo = this.$<HTMLInputElement>('#correo'), fallo = this.$('.fallo'), hecho = this.$('.hecho');
     const min = 22, max = movil ? 44 : 84, tope = () => window.innerHeight * 0.3;
-    const escribir = () => {
-      const cuerpo = caja.value.trim(), asunto = this.$<HTMLInputElement>('input:checked')?.value ?? 'Tengo una idea';
-      enviar.href = `mailto:${this.dataset.correo}?subject=${encodeURIComponent(asunto)}${cuerpo ? `&body=${encodeURIComponent(cuerpo)}` : ''}`;
-    };
+    let enviando = false;
     const crecer = () => {
       const n = caja.value.length;
       let t = n ? min + (max - min) * Math.min(1, n / 22) : min;
       const poner = () => { caja.style.fontSize = `${t}px`; caja.style.height = 'auto'; caja.style.height = `${caja.scrollHeight + 3}px`; };
       poner();
       while (caja.scrollHeight > tope() && t > min) { t -= 3; poner(); }
-      escribir();
     };
     crecer();
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); enviar.click(); } };
-    caja.addEventListener('input', crecer); caja.addEventListener('keydown', tecla); this.addEventListener('change', escribir);
-    return () => { this.removeEventListener('change', escribir); caja.removeEventListener('input', crecer); caja.removeEventListener('keydown', tecla); };
+    const avisar = (texto: string, conCorreo = false) => {
+      fallo.textContent = texto;
+      if (!conCorreo) return;
+      // Si falla el envío, lo escrito no se pierde: se puede mandar con el programa de correo.
+      const a = document.createElement('a'), asunto = this.$<HTMLInputElement>('input:checked')?.value ?? 'Tengo una idea';
+      a.href = `mailto:${fallo.dataset.correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(caja.value.trim())}`; a.textContent = fallo.dataset.correo!;
+      fallo.append(' Prueba otra vez o escríbeme a ', a, '.');
+    };
+    const enviar = async (e: SubmitEvent) => {
+      e.preventDefault();
+      if (enviando) return;
+      avisar('');
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (!d.idea?.trim() && !d.necesito) { avisar('Cuéntame algo, aunque sea una frase.'); caja.focus(); return; }
+      if (!correo.value.trim() || !correo.checkValidity()) { avisar(correo.value.trim() ? 'Revisa tu correo: así no podría contestarte.' : 'Déjame tu correo para poder contestarte.'); correo.focus(); return; }
+      enviando = true; form.setAttribute('aria-busy', 'true');
+      try {
+        const r = await fetch(form.action, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(15000) });
+        const { texto } = await r.json() as { texto?: string };
+        if (r.ok) {
+          this.$('[data-suyo]').textContent = d.correo.trim(); form.reset(); crecer(); form.classList.add('oculta'); form.inert = true; hecho.hidden = false; hecho.focus({ preventScroll: true });
+          if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 40, scale: 0.7, transformOrigin: '0 100%' }, { opacity: 1, y: 0, scale: 1, duration: 1, stagger: 0.12, ease: ELASTICO });
+        } else avisar(texto ?? 'No se ha podido enviar.', r.status >= 500);
+      } catch { avisar('No se ha podido enviar.', true); }
+      enviando = false; form.removeAttribute('aria-busy');
+    };
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); correo.focus(); } };
+    caja.addEventListener('input', crecer); caja.addEventListener('keydown', tecla); form.addEventListener('submit', enviar);
+    return () => { caja.removeEventListener('input', crecer); caja.removeEventListener('keydown', tecla); form.removeEventListener('submit', enviar); };
   }
 }
 
