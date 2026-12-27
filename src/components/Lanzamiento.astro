@@ -13,7 +13,7 @@ const { lanza } = Astro.props;
   <p-lanzamiento>
     <div class="cabeza">
       <p class="chapa" data-entra>{lanza.enlace ? 'Recién lanzado' : 'Próximo lanzamiento'}</p>
-      <h1 class="titulo" id="lanzamiento-t" aria-label={lanza.nombre} style={`--n:${lanza.nombre.length}`}><span class="letras" aria-hidden="true" data-lupa="0.2" data-ocupada="1">{[...lanza.nombre].map((c) => <span class="l">{c === ' ' ? '\u00a0' : c}</span>)}</span></h1>
+      <h1 class="titulo" id="lanzamiento-t" style={`--n:${lanza.nombre.length}`} data-entra>{lanza.nombre}</h1>
     </div>
 
     <div class="cine">
@@ -38,40 +38,38 @@ const { lanza } = Astro.props;
               <p class="fallo" role="alert" data-correo={contacto.correo}></p>
               <p id="avisa-p">Te escribo cuando salga. Nada más.</p>
             </form>
-            <div class="hecho" tabindex="-1" hidden><p class="titulo">¡Apuntado!</p><p>El día que salga te escribo a <b data-suyo></b>.</p></div>
+            <div class="hecho" tabindex="-1" hidden><p class="titulo">Apuntado</p><p>El día que salga te escribo a <b data-suyo></b>.</p></div>
           </div>}
     </div>
   </p-lanzamiento>
 </section>
 <style>
-  section { padding: var(--margen) var(--margen) 0; --relleno: clamp(0.9rem, 2vw, 2rem); }
-  p-lanzamiento { position: relative; display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; column-gap: clamp(1.6rem, 5vw, 6rem); min-height: min(100svh - 2 * var(--margen), 78vw); padding: 5rem var(--relleno) var(--relleno) calc(var(--sangria) - var(--margen)); border-radius: var(--radio); background: radial-gradient(70% 90% at 100% 100%, var(--verde), transparent 75%), var(--lima); overflow: clip; }
+  section { padding: 0 var(--sangria); }
+  p-lanzamiento { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; column-gap: clamp(1.6rem, 6vw, 7rem); padding: 6.4rem 0 clamp(2.4rem, 6svh, 4rem); }
 
-  .cabeza { container-type: inline-size; align-self: start; padding-top: clamp(0rem, 14svh - 4rem, 4.4rem); } .chapa { background: var(--tinta); color: var(--blanco); }
-  h1 { margin: 0.14em 0 0 -0.04em; font-size: min(calc(100cqw / (var(--n) * 0.66)), 21svh); line-height: 1; letter-spacing: -0.05em; }
-  .letras { display: inline-flex; } .l { display: block; transform-origin: 50% 82%; }
+  .cabeza { container-type: inline-size; align-self: start; padding-top: clamp(0rem, 12svh - 4rem, 4rem); }
+  h1 { margin: 0.2em 0 0 -0.045em; font-size: min(calc(100cqw / (var(--n) * 0.64)), 19svh, 11rem); line-height: 1; letter-spacing: -0.05em; }
 
-  .cine { grid-area: 1 / 2 / 3; align-self: start; position: relative; width: max(13rem, min(38vw, calc((100svh - 2 * var(--margen) - 5rem - var(--relleno)) * 9 / 16))); aspect-ratio: 9 / 16; border-radius: calc(var(--radio) - var(--relleno) * 0.55); overflow: hidden; background: #ececef; transform-origin: 100% 100%; }
-  .cine :global(picture), .cine :global(img), video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 33%; } video { opacity: 0; transition: opacity 0.35s; } video:global(.viva) { opacity: 1; }
-  .mandos { position: absolute; left: 0.8rem; bottom: 0.8rem; display: flex; gap: 0.4rem; } .mandos button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; border-radius: 0.95rem; background: var(--blanco); font-weight: 560; font-size: 0.92rem; box-shadow: 0 0.3rem 1rem rgb(20 40 26 / 0.18); transition: border-radius 0.5s, padding 0.5s var(--crece); } [data-sonido] { padding: 0 1.05rem 0.1rem 0.85rem; } [data-sonido]:hover { padding-inline: 1.15rem 1.35rem; border-radius: 1.4rem; }
+  .cine { grid-area: 1 / 2 / 3; align-self: start; position: relative; width: max(13rem, min(36vw, calc((100svh - 8.8rem) * 9 / 16))); aspect-ratio: 9 / 16; border-radius: var(--radio); overflow: hidden; background: #ececef; }
+  .cine :global(picture), .cine :global(img), video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 33%; } /* Un píxel más por cada lado, para que no asome la portada por el borde. */ video { inset: -1px; width: calc(100% + 2px); max-width: none; height: calc(100% + 2px); opacity: 0; transition: opacity 0.35s; } video:global(.viva) { opacity: 1; }
+  .mandos { position: absolute; left: 0.7rem; bottom: 0.7rem; display: flex; gap: 0.35rem; } .mandos button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; border-radius: var(--esquina); background: var(--tinta); color: var(--blanco); font-weight: 500; font-size: 0.9rem; transition: background-color 0.3s, color 0.3s; } .mandos button:hover { background: var(--verde); color: var(--tinta); } [data-sonido] { padding: 0 1rem 0.05rem 0.8rem; }
   .parar, .ondas { display: none; } p-lanzamiento:global(.andando) .parar, p-lanzamiento:global(.suena) .ondas { display: inline; } p-lanzamiento:global(.andando) .ver, p-lanzamiento:global(.suena) .mudo { display: none; }
 
-  .apuntate { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 33rem; padding: 2rem 0 clamp(0.4rem, 3svh, 2.4rem); }
-  .frase { line-height: 1.28; font-weight: 480; font-stretch: 108%; letter-spacing: -0.012em; } .ficha { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; } .ficha:hover { text-decoration-thickness: 4px; }
-  .lista { display: grid; grid-template-columns: minmax(0, 1fr); } .lista > * { grid-area: 1 / 1; } form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; align-content: start; } form[aria-busy=true] .fila { opacity: 0.55; } .oculta { visibility: hidden; }
-  .fila { display: flex; gap: 0.35rem; } .fila input { flex: 1; min-width: 0; min-height: 3.6rem; padding: 0 1.3rem 0.1rem; border: 0; border-radius: 1.15rem; background: var(--blanco); color: inherit; font: inherit; font-size: max(1.1rem, 16px); font-weight: 560; } .fila input::placeholder { color: var(--suave); opacity: 1; } .fila input:focus-visible { outline-offset: -3px; border-radius: 1.15rem; }
-  .fila button { display: flex; align-items: center; gap: 0.7rem; padding: 0 1.4rem 0.1rem 1.6rem; border-radius: 1.15rem; background: var(--tinta); color: var(--blanco); font-weight: 560; transition: padding 0.5s var(--crece), border-radius 0.5s; } .fila button:hover { padding-inline: 1.9rem 1.7rem; border-radius: 1.6rem; }
-  .trampa { position: absolute; left: -200vw; } .fallo { font-weight: 560; padding: 0.6rem 1.1rem; border-radius: 1rem; background: var(--blanco); } .fallo:empty { display: none; } .fallo :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
-  .hecho { display: grid; gap: 0.35rem; align-content: start; } .hecho[hidden] { display: none; } .hecho .titulo { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); } .hecho b { overflow-wrap: anywhere; }
+  .apuntate { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; max-width: 34rem; padding: 2rem 0 0; }
+  .frase { line-height: 1.38; } .ficha { font-weight: 560; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .ficha:hover { text-decoration-thickness: 2px; }
+  .lista { display: grid; grid-template-columns: minmax(0, 1fr); } .lista > * { grid-area: 1 / 1; } form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; align-content: start; } form > p { color: var(--suave); } form[aria-busy=true] .fila { opacity: 0.55; } .oculta { visibility: hidden; }
+  .fila { display: flex; gap: 0.5rem; } .fila input { flex: 1; min-width: 0; min-height: 3.4rem; padding: 0 1.1rem 0.1rem; border: 1px solid var(--suave); border-radius: var(--esquina); background: var(--blanco); color: inherit; font: inherit; font-size: max(1.05rem, 16px); font-weight: 480; } .fila input::placeholder { color: var(--suave); opacity: 1; } .fila input:focus-visible { outline-offset: -1px; }
+  .fila button { display: flex; align-items: center; gap: 0.8rem; padding: 0 1.2rem 0.1rem 1.4rem; border-radius: var(--esquina); background: var(--tinta); color: var(--blanco); font-weight: 520; transition: background-color 0.35s, color 0.35s; } .fila button :global(svg) { width: 1.1rem; stroke-width: 1.8; } .fila button:hover { background: var(--verde); color: var(--tinta); }
+  .trampa { position: absolute; left: -200vw; } form .fallo { font-weight: 520; padding: 0.6rem 1rem; border-radius: var(--esquina); background: var(--lima); color: var(--tinta); } .fallo:empty { display: none; } .fallo :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .hecho { display: grid; gap: 0.35rem; align-content: start; } .hecho[hidden] { display: none; } .hecho .titulo { font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.6rem); } .hecho b { overflow-wrap: anywhere; }
 
-
-  @media (prefers-reduced-motion: no-preference) { :global(.js) .cine { transform: scale(0.82); } :global(.js) .letras, :global(.js) [data-entra] { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) { :global(.js) [data-entra] { opacity: 0; } }
 
   @media (max-width: 767px) {
-    p-lanzamiento { grid-template: auto auto auto / minmax(0, 1fr); min-height: 0; padding: 4.7rem var(--relleno) 1.2rem; row-gap: 0.8rem; }
-    .cabeza { padding: 0 0.3rem; } h1 { font-size: calc(100cqw / (var(--n) * 0.66)); }
+    p-lanzamiento { grid-template: auto auto auto / minmax(0, 1fr); padding: 5.3rem 0 2.4rem; row-gap: 1rem; }
+    .cabeza { padding: 0; } h1 { font-size: min(calc(100cqw / (var(--n) * 0.64)), 5.4rem); }
     /* Recortado a 4:5 no se pierde ningún texto del teaser, y el hueco del correo entra en la primera pantalla. */
-    .cine { grid-area: auto; justify-self: center; width: auto; max-width: 100%; aspect-ratio: 4 / 5; height: min(calc((100vw - 2 * var(--margen) - 2 * var(--relleno)) * 1.25), max(19rem, 100svh - 18.8rem)); border-radius: 1.25rem; transform-origin: 50% 100%; } .mandos { inset: auto 0.5rem 0.5rem; justify-content: space-between; } .mandos button { min-height: 2.35rem; min-width: 2.35rem; border-radius: 0.8rem; font-size: 0.85rem; } [data-sonido] { padding: 0 0.8rem 0.05rem 0.65rem; } .mandos svg { width: 1.05rem; }
-    .apuntate { padding: 0; gap: 0.9rem; max-width: none; } .frase { order: 2; padding: 0 0.3rem; font-size: 1.12rem; } form > p, .hecho { padding-inline: 0.3rem; } .fila input { padding-inline: 1.1rem; }
+    .cine { grid-area: auto; justify-self: start; width: auto; max-width: 100%; aspect-ratio: 4 / 5; height: min(calc((100vw - 2 * var(--sangria)) * 1.25), max(19rem, 100svh - 20.5rem)); } .mandos { inset: auto 0.5rem 0.5rem; justify-content: space-between; } .mandos button { min-height: 2.5rem; min-width: 2.5rem; font-size: 0.85rem; } .mandos svg { width: 1.05rem; }
+    .apuntate { padding: 0; gap: 1rem; max-width: none; } .frase { order: 2; font-size: 1.1rem; }
   }
 </style>

@@ -1,10 +1,10 @@
-/** El movimiento de cada sección. Todas heredan de Pieza, que limpia al salir. La regla: al bajar, las cosas crecen. */
+/** El movimiento de cada sección. Todas heredan de Pieza, que limpia al salir. La regla: movimientos cortos y sin rebote. */
 import { gsap, lenis, ScrollTrigger, suave, tramo } from './nucleo';
 import { definir, Pieza, type Condiciones } from './pieza';
-import { manchas, manchasAlLlegar } from './manchas';
 
 const mezcla = (a: number, b: number, t: number) => a + (b - a) * t;
-const ELASTICO = 'elastic.out(1, 0.62)';
+/** Cómo llega todo: rápido al principio y frenando suave, sin rebotes. */
+const LLEGA = 'expo.out';
 
 /** Carga el vídeo al acercarse y lo para cuando no se ve. */
 function cuidarVideo(v: HTMLVideoElement, movil: boolean, quieto: boolean) {
@@ -82,7 +82,7 @@ class Lanzamiento extends Pieza {
           const d = Object.fromEntries(new FormData(form)) as Record<string, string>, r = await mandar(form, d);
           if (r.bien) {
             this.$('[data-suyo]').textContent = d.correo.trim(); form.classList.add('oculta'); form.inert = true; hecho.hidden = false; hecho.focus({ preventScroll: true });
-            if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 30, scale: 0.7, transformOrigin: '0 100%' }, { opacity: 1, y: 0, scale: 1, duration: 1, stagger: 0.12, ease: ELASTICO });
+            if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: LLEGA });
           } else avisar(r.texto ?? 'No te he podido apuntar.', r.grave);
         } catch { avisar('No te he podido apuntar.', true); }
         enviando = false; form.removeAttribute('aria-busy');
@@ -90,71 +90,93 @@ class Lanzamiento extends Pieza {
     }
 
     if (!quieto) {
-      const letras = this.$$('.l'), linea = this.$('.letras');
-      gsap.set(linea, { opacity: 1 });
-      gsap.timeline({ scrollTrigger: { trigger: this, start: 'top 68%' } })
-        .fromTo(this.$('.cine'), { scale: 0.82 }, { scale: 1, duration: 1.4, ease: ELASTICO }, 0)
-        .fromTo(letras, { scale: 0 }, { scale: 1, duration: 1.4, ease: ELASTICO, stagger: 0.06, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete linea.dataset.ocupada; } }, 0.05)
+            gsap.timeline({ scrollTrigger: { trigger: this, start: 'top 68%' } })
+        .fromTo(this.$('.cine'), { y: 40 }, { y: 0, duration: 1.2, ease: LLEGA }, 0)
         .fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.2);
     }
-    return () => { alSalir.forEach((f) => f()); this.$('.letras').dataset.ocupada = '1'; };
+    return () => alSalir.forEach((f) => f());
   }
 }
 
-/** Lo primero que se ve. La palabra cambia, su hueco crece o encoge con ella y se levanta la tarjeta que le toca. */
+/** Lo primero que se ve. El subrayado pasa de una palabra a otra y, con él, se marca la tarjeta que le toca. */
 class Inicio extends Pieza {
-  montar({ movil, quieto }: Condiciones) {
-    // El fondo en movimiento, solo en ordenador y cuando la página ya ha cargado: preparar el dibujo antes la frena.
-    const lienzo = this.$<HTMLCanvasElement>('canvas');
-    let quitarFondo: (() => void) | undefined, espera = 0;
-    const pintar = () => { quitarFondo = manchas(lienzo, this, quieto); lienzo.classList.add('ya'); };
-    const luego = () => { espera = window.setTimeout(pintar, 400); };
-    if (!movil) { if (document.readyState === 'complete') luego(); else window.addEventListener('load', luego, { once: true }); }
-    const quitar = () => { clearTimeout(espera); window.removeEventListener('load', luego); quitarFondo?.(); lienzo.classList.remove('ya'); };
-    if (quieto) return quitar;
-    const giro = this.$('.giro'), palabras = this.$$('.palabra'), fichas = this.$$('li'), fotos = this.$$('.foto'), globos = this.$$('.charla p');
-    let ahora = 0, foto = 0, viendo = true, encima = false, reloj: gsap.core.Tween | undefined;
+  montar({ quieto }: Condiciones) {
+    if (quieto) return;
+    const palabras = this.$$('.palabra'), fichas = this.$$('[data-ficha]'), fotos = this.$$('.foto');
+    let ahora = 0, foto = 0, viendo = true, encima = false, tocada = false, reloj: gsap.core.Tween | undefined;
 
     const cambiaFoto = () => {
       if (fotos.length < 2) return;
       const vieja = fotos[foto]; foto = (foto + 1) % fotos.length;
       const nueva = fotos[foto];
       gsap.set(fotos, { zIndex: 0 }); gsap.set(nueva, { zIndex: 1 }); nueva.classList.add('ya');
-      gsap.fromTo(nueva, { clipPath: 'inset(50% 50% 50% 50% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.1, ease: 'expo.inOut', onComplete: () => { vieja.classList.remove('ya'); nueva.style.clipPath = ''; } });
+      gsap.fromTo(nueva, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', onComplete: () => { vieja.classList.remove('ya'); nueva.style.clipPath = ''; } });
     };
     const ir = (i: number) => {
       if (i === ahora) return;
-      const sale = palabras[ahora], entra = palabras[i], ancho = giro.offsetWidth;
-      gsap.killTweensOf([giro, ...palabras]); gsap.set(palabras, { clearProps: 'all' });
-      palabras.forEach((p) => p.classList.toggle('ya', p === entra)); fichas.forEach((f, k) => f.classList.toggle('ya', k === i));
-      giro.style.width = ''; const meta = giro.offsetWidth;
-      gsap.fromTo(giro, { width: ancho }, { width: meta, duration: 0.9, ease: 'back.out(1.6)', onComplete: () => { giro.style.width = ''; } });
-      gsap.fromTo(sale, { visibility: 'visible', yPercent: 0 }, { yPercent: -120, duration: 0.45, ease: 'power3.in', onComplete: () => { gsap.set(sale, { clearProps: 'all' }); } });
-      gsap.fromTo(entra, { yPercent: 120 }, { yPercent: 0, duration: 0.8, delay: 0.18, ease: 'back.out(1.5)' });
-      if (i === 0) cambiaFoto();
-      if (i === 2) gsap.fromTo(globos, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.28 });
       ahora = i;
+      for (const grupo of [palabras, fichas]) grupo.forEach((e, k) => e.classList.toggle('ya', k === i));
+      if (i === 0) cambiaFoto();
     };
-    const siguiente = () => { if (viendo && !encima && !document.hidden) ir((ahora + 1) % palabras.length); reloj = gsap.delayedCall(2.6, siguiente); };
+    const siguiente = () => { if (viendo && !encima && !tocada && !document.hidden) ir((ahora + 1) % palabras.length); reloj = gsap.delayedCall(3.2, siguiente); };
 
-    // Con el ratón o el tabulador sobre una tarjeta, el titular dice eso y se espera.
+    // Con el ratón o el tabulador sobre una tarjeta, se marca esa y se espera.
     const entra = (e: Event) => { const i = fichas.findIndex((f) => f.contains(e.target as Node)); if (i < 0) { encima = false; return; } encima = true; ir(i); };
     const fuera = () => { encima = false; };
     const lista = this.$('ul');
+    // Desde que alguien usa la demostración, la de IA se queda marcada.
+    const usa = (e: Event) => { if ((e.target as Element).closest('p-demo button')) { tocada = true; ir(2); } };
+    lista.addEventListener('click', usa);
     const raton = (e: PointerEvent) => { if (e.pointerType === 'mouse') entra(e); };
     lista.addEventListener('pointerover', raton); lista.addEventListener('pointerleave', fuera); lista.addEventListener('focusin', entra); lista.addEventListener('focusout', fuera);
     const noVer = alVer(this, (d) => { viendo = d; });
 
-    fichas[0]?.classList.add('ya');
-    gsap.fromTo(giro, { scale: 0.4 }, { scale: 1, duration: 1.3, ease: ELASTICO, clearProps: 'transform' });
-    gsap.fromTo(fichas, { y: 90 }, { y: 0, duration: 1.2, stagger: 0.08, clearProps: 'transform' });
-    reloj = gsap.delayedCall(2.8, siguiente);
+    gsap.fromTo(fichas, { y: 40 }, { y: 0, duration: 1.2, stagger: 0.08, clearProps: 'transform' });
+    reloj = gsap.delayedCall(3.2, siguiente);
     return () => {
-      reloj?.kill(); noVer(); quitar();
+      reloj?.kill(); noVer(); lista.removeEventListener('click', usa);
       lista.removeEventListener('pointerover', raton); lista.removeEventListener('pointerleave', fuera); lista.removeEventListener('focusin', entra); lista.removeEventListener('focusout', fuera);
-      gsap.set([giro, ...palabras, ...fotos, ...globos], { clearProps: 'all' });
-      palabras.forEach((p, i) => p.classList.toggle('ya', !i)); fotos.forEach((f, i) => f.classList.toggle('ya', !i)); fichas.forEach((f) => f.classList.remove('ya'));
+      gsap.set(fotos, { clearProps: 'all' });
+      for (const grupo of [palabras, fichas, fotos]) grupo.forEach((e, i) => e.classList.toggle('ya', !i));
     };
+  }
+}
+
+interface Pregunta { pregunta: string; pasos: [string, string][]; respuesta: string; opciones: string[]; cierre: string }
+
+/** La demostración de IA: se elige una pregunta, se encienden los pasos y la respuesta sale palabra a palabra. Todo está escrito de antemano en ajustes.ts. */
+class Demo extends Pieza {
+  montar({ quieto }: Condiciones) {
+    const preguntas = JSON.parse(this.dataset.preguntas!) as Pregunta[], clases = ['hablando', 'piensa', 'escribe', 'por-elegir', 'acabado'];
+    const empieza = this.$('.empieza'), hilo = this.$('.hilo'), cliente = this.$('.cliente'), ve = this.$('.ve'), oye = this.$('.contesta .oculto'), pasos = this.$$('ol li'), elige = this.$$<HTMLButtonElement>('[data-elige]');
+    let q = preguntas[0], tl: gsap.core.Timeline | undefined;
+    const estado = (...c: string[]) => clases.forEach((k) => this.classList.toggle(k, c.includes(k)));
+    const rotula = () => pasos.forEach((p, i) => { p.classList.remove('hecho'); p.querySelector('span')!.textContent = q.pasos[i][0]; });
+    const hecho = (i: number, dicho = '') => { pasos[i].querySelector('em')!.textContent = q.pasos[i][1].replace('{}', dicho.toLowerCase().split(',')[0]); pasos[i].classList.add('hecho'); };
+
+    /** Un turno: lo que dice el cliente, dos pasos y la respuesta. */
+    const turno = (dice: string, a: number, texto: string, luego: string, dicho = '') => {
+      tl?.kill(); cliente.textContent = dice; ve.textContent = ''; oye.textContent = ''; estado('hablando', 'piensa');
+      hilo.inert = false; empieza.inert = true; hilo.focus({ preventScroll: true });
+      const palabras = texto.split(' '), va = { n: 0 };
+      tl = gsap.timeline().timeScale(quieto ? 50 : 1).call(hecho, [a, dicho], 0.45).call(hecho, [a + 1, dicho], 1.15)
+        .call(() => { estado('hablando', 'escribe'); oye.textContent = texto; }, undefined, 1.45)
+        .to(va, { n: palabras.length, duration: palabras.length * 0.07, ease: 'none', onUpdate: () => { ve.textContent = palabras.slice(0, Math.ceil(va.n)).join(' '); } }, 1.45)
+        .call(() => estado('hablando', luego), undefined, '+=0.15');
+    };
+    const pulsa = (e: Event) => {
+      const b = (e.target as Element).closest('button');
+      if (!b) return;
+      if (b.dataset.pregunta) {
+        q = preguntas[+b.dataset.pregunta]; rotula(); elige.forEach((o, i) => { o.textContent = q.opciones[i]; });
+        turno(q.pregunta, 0, q.respuesta, 'por-elegir');
+      } else if (b.dataset.elige) {
+        const o = q.opciones[+b.dataset.elige]; turno(o, 2, q.cierre.replace('{}', o.toLowerCase()), 'acabado', o);
+      } else { reinicia(); this.$('[data-pregunta]').focus({ preventScroll: true }); }
+    };
+    const reinicia = () => { tl?.kill(); q = preguntas[0]; rotula(); estado(); hilo.inert = true; empieza.inert = false; };
+    this.addEventListener('click', pulsa);
+    return () => { this.removeEventListener('click', pulsa); reinicia(); };
   }
 }
 
@@ -212,9 +234,9 @@ class Crece extends Pieza {
     // Si por encima está el lanzamiento, espera a que se llegue hasta aquí.
     const entrada = gsap.timeline({ paused: true }), llega = new IntersectionObserver(([e]) => { if (e.isIntersecting) { entrada.play(); llega.disconnect(); } }, { rootMargin: '0px 0px -10% 0px' });
     entrada.from(this.$$('.linea > span:not(.l)'), { yPercent: 110, duration: 1.2, stagger: 0.1 }, 0.1);
-    entrada.fromTo(letras, { scale: 0.0 }, { scale: 1, duration: 1.5, ease: ELASTICO, stagger: 0.075, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete ultima.dataset.ocupada; } }, 0.5);
+    entrada.fromTo(letras, { scale: 0.0 }, { scale: 1, duration: 1.5, ease: LLEGA, stagger: 0.075, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete ultima.dataset.ocupada; } }, 0.5);
     entrada.fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55);
-    entrada.to(est, { entrada: 1, duration: 1.5, ease: ELASTICO, onUpdate: pintar }, 0.75);
+    entrada.to(est, { entrada: 1, duration: 1.5, ease: LLEGA, onUpdate: pintar }, 0.75);
     llega.observe(this.$('h1'));
 
     return () => {
@@ -233,7 +255,7 @@ class Relleno extends Pieza {
     const partes = this.$$('.p, .mini');
     const tl = gsap.timeline({ scrollTrigger: { trigger: this.$('p'), start: 'top 82%', end: 'bottom 50%', scrub: 0.5 } });
     partes.forEach((e, i) => {
-      if (e.classList.contains('mini')) tl.fromTo(e, { scale: 0 }, { scale: 1, duration: 5, ease: 'back.out(1.7)' }, i);
+      if (e.classList.contains('mini')) tl.fromTo(e, { scale: 0 }, { scale: 1, duration: 5, ease: 'power3.out' }, i);
       else tl.fromTo(e, { opacity: 0.16 }, { opacity: 1, duration: 3, ease: 'none' }, i);
     });
   }
@@ -246,7 +268,7 @@ class Obras extends Pieza {
     preparar(this);
     for (const e of this.$$('.escena')) {
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: e, start: 'top 105%', end: movil ? 'top 62%' : 'top 45%', scrub: 0.4 } });
-      tl.fromTo(e, { scale: 0.84, transformOrigin: '50% 0%' }, { scale: 1 }, 0).fromTo(e.querySelector('.alta'), { yPercent: 60 }, { yPercent: 0 }, 0);
+      tl.fromTo(e, { scale: 0.95, transformOrigin: '50% 0%' }, { scale: 1 }, 0).fromTo(e.querySelector('.alta'), { yPercent: 16 }, { yPercent: 0 }, 0);
     }
     if (!window.matchMedia('(hover: hover)').matches) return;
 
@@ -305,7 +327,7 @@ class Programas extends Pieza {
         tl.fromTo(a, { scale: movil ? 0.88 : 0.8, transformOrigin: '50% 0%' }, { scale: 1, duration: 1 }, 0)
           .fromTo(a.querySelector('[data-grande]'), { scale: 0.5, transformOrigin: '100% 100%' }, { scale: 1, duration: 0.7 }, 0.25);
         const telefono = a.querySelector('[data-alta]'); // con anuncio, la tableta va sola
-        if (telefono) tl.fromTo(telefono, { scale: movil ? 0.6 : 0, transformOrigin: '50% 100%' }, { scale: 1, duration: 0.45, ease: 'back.out(1.5)' }, 0.55);
+        if (telefono) tl.fromTo(telefono, { scale: movil ? 0.6 : 0, transformOrigin: '50% 100%' }, { scale: 1, duration: 0.45, ease: 'power3.out' }, 0.55);
       }
     }
     return () => quitar.forEach((q) => q());
@@ -324,7 +346,7 @@ class Pantallas extends Pieza {
       const vieja = actual; actual = i;
       pasos.forEach((p, k) => p.classList.toggle('activo', k === i));
       capas.forEach((c, k) => { c.style.zIndex = k === i ? '2' : k === vieja ? '1' : '0'; });
-      gsap.fromTo(capas[i], { clipPath: 'circle(0% at 50% 90%)' }, { clipPath: 'circle(125% at 50% 90%)', duration: 0.95, ease: 'power3.inOut', overwrite: true });
+      gsap.fromTo(capas[i], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.95, ease: 'power3.inOut', overwrite: true });
       gsap.set(capas[vieja], { clipPath: 'none', overwrite: true });
     };
     const zonas = pasos.map((p, i) => ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) ir(i); } }));
@@ -365,12 +387,12 @@ class Oficios extends Pieza {
     if (movil) {
       for (const e of escenas) {
         gsap.fromTo(e, { scale: 0.88, transformOrigin: '50% 0%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: e, start: 'top 100%', end: 'top 45%', scrub: 0.3 } });
-        gsap.fromTo(de(e, '.globo'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.5)', stagger: 0.16, scrollTrigger: { trigger: e, start: 'top 62%' } });
+        gsap.fromTo(de(e, '.globo'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'power3.out', stagger: 0.16, scrollTrigger: { trigger: e, start: 'top 62%' } });
         gsap.fromTo(de(e, '.palabra'), { scale: 0.4 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: de(e, 'h3')[0], start: 'top 98%', end: 'top 60%', scrub: 0.4 } });
       }
       gsap.fromTo(columnas, { y: (i) => (i ? -70 : 0) }, { y: (i) => (i ? 0 : -110), ease: 'none', scrollTrigger: { trigger: columnas[0], start: 'top 100%', end: 'top -40%', scrub: true } });
       gsap.fromTo(this.$$('.moviles .aparato'), { y: 90, scale: 0.8 }, { y: 0, scale: 1, stagger: 0.15, ease: 'none', scrollTrigger: { trigger: this.$('.moviles'), start: 'top 100%', end: 'top 40%', scrub: 0.4 } });
-      gsap.fromTo(mensajes, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.45, scrollTrigger: { trigger: this.$('.charla'), start: 'top 72%' } });
+      gsap.fromTo(mensajes, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'power3.out', stagger: 0.45, scrollTrigger: { trigger: this.$('.charla'), start: 'top 72%' } });
       return;
     }
 
@@ -381,7 +403,7 @@ class Oficios extends Pieza {
     gsap.fromTo(fijo, { ...entero, transformOrigin: '50% 100%' }, { ...pequeno, ease: 'none', immediateRender: false, scrollTrigger: { ...orilla, start: 'bottom 92%', end: 'bottom 12%' } });
     gsap.timeline({ scrollTrigger: { trigger: this, start: 'top 45%' } })
       .fromTo(escenas[0].querySelector('h2'), { opacity: 0, y: 44 }, { opacity: 1, y: 0 }, 0)
-      .fromTo(de(escenas[0], '.globo'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.5)', stagger: 0.18 }, 0.2);
+      .fromTo(de(escenas[0], '.globo'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'power3.out', stagger: 0.18 }, 0.2);
 
     // Cada cambio va de a hasta b del recorrido; entre uno y otro, la escena se queda quieta.
     const CAMBIOS = [[0.2, 0.42], [0.6, 0.82]], PARADAS = [0.06, 0.5, 0.96];
@@ -412,12 +434,12 @@ class Oficios extends Pieza {
     CAMBIOS.forEach(([a, b], k) => {
       const e = escenas[k + 1], d = b - a;
       // Lo de dentro espera a que el círculo haya pasado, para que no se mezclen los dos textos.
-      tl.fromTo(de(e, '.palabra'), { scale: 0 }, { scale: 1, duration: d * 0.55, ease: 'back.out(1.2)' }, a + d * 0.66)
+      tl.fromTo(de(e, '.palabra'), { scale: 0 }, { scale: 1, duration: d * 0.55, ease: 'power3.out' }, a + d * 0.66)
         .fromTo(de(e, '.falta, .d, .botones'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: d * 0.3, stagger: d * 0.07, ease: 'power2.out' }, a + d * 0.76)
-        .fromTo(de(e, '.globo'), { scale: 0 }, { scale: 1, duration: 0.05, ease: 'back.out(1.5)', stagger: 0.025 }, a + d * 0.7);
+        .fromTo(de(e, '.globo'), { scale: 0 }, { scale: 1, duration: 0.05, ease: 'power3.out', stagger: 0.025 }, a + d * 0.7);
     });
     tl.fromTo(this.$$('.moviles .aparato'), { y: () => fijo.offsetHeight * 0.45, scale: 0.7 }, { y: 0, scale: 1, duration: 0.2, stagger: 0.04, ease: 'power2.out' }, 0.25)
-      .fromTo(mensajes, { scale: 0 }, { scale: 1, duration: 0.03, ease: 'back.out(1.4)', stagger: 0.022 }, 0.76);
+      .fromTo(mensajes, { scale: 0 }, { scale: 1, duration: 0.03, ease: 'power3.out', stagger: 0.022 }, 0.76);
     pintar(st.progress);
 
     const llevar = (i: number) => lenis.scrollTo(st.start + PARADAS[i] * (st.end - st.start), { duration: 1.4, easing: suave, force: true });
@@ -440,11 +462,11 @@ class Proceso extends Pieza {
     this.$$('.textos li').forEach((l) => gsap.fromTo(l, { opacity: 0, y: 34 }, { opacity: 1, y: 0, scrollTrigger: { trigger: l, start: 'top 92%' } }));
     gsap.set(trazos, { strokeDasharray: 1, strokeDashoffset: 1 });
     if (movil) {
-      bolas.forEach((b) => gsap.fromTo(b, { scale: 0.05 }, { scale: 1, ease: 'back.out(1.3)', scrollTrigger: { trigger: b, start: 'top 98%', end: 'top 50%', scrub: 0.5 } }));
+      bolas.forEach((b) => gsap.fromTo(b, { scale: 0.05 }, { scale: 1, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 98%', end: 'top 50%', scrub: 0.5 } }));
       gsap.to(trazos, { strokeDashoffset: 0, stagger: 0.07, duration: 0.8, ease: 'power2.inOut', scrollTrigger: { trigger: bolas[1], start: 'top 78%' } });
     } else {
       const tl = gsap.timeline({ scrollTrigger: { trigger: this.$('ol'), start: 'top 88%', end: 'bottom 88%', scrub: 0.6 } });
-      bolas.forEach((b, i) => tl.fromTo(b, { scale: 0.02 }, { scale: 1, duration: 1, ease: 'back.out(1.35)' }, i * 0.55));
+      bolas.forEach((b, i) => tl.fromTo(b, { scale: 0.02 }, { scale: 1, duration: 1, ease: 'power3.out' }, i * 0.55));
       tl.to(trazos, { strokeDashoffset: 0, stagger: 0.06, duration: 0.5, ease: 'power1.inOut' }, 0.95);
     }
     return () => { parar(); gsap.set(trazos, { clearProps: 'all' }); };
@@ -468,15 +490,10 @@ class Precio extends Pieza {
   }
 }
 
-/** Cierre: manchas de verde que respiran y se apartan del ratón. */
-class Manchas extends Pieza {
+/** Cierre: el texto y el formulario suben al llegar. */
+class Cierre extends Pieza {
   montar({ quieto }: Condiciones) {
-    const quitar = manchasAlLlegar(this.$<HTMLCanvasElement>('canvas'), this, quieto);
-    if (!quieto) {
-      gsap.fromTo(this, { scale: 0.82 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: this, start: 'top 100%', end: 'top 45%', scrub: 0.4 } });
-      gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.1, scrollTrigger: { trigger: this, start: 'top 60%' } });
-    }
-    return quitar;
+    if (!quieto) gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: 0.1, scrollTrigger: { trigger: this, start: 'top 72%' } });
   }
 }
 
@@ -514,7 +531,7 @@ class IdeaMia extends Pieza {
         const { bien, grave, texto } = await mandar(form, d);
         if (bien) {
           this.$('[data-suyo]').textContent = d.correo.trim(); form.reset(); crecer(); form.classList.add('oculta'); form.inert = true; hecho.hidden = false; hecho.focus({ preventScroll: true });
-          if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 40, scale: 0.7, transformOrigin: '0 100%' }, { opacity: 1, y: 0, scale: 1, duration: 1, stagger: 0.12, ease: ELASTICO });
+          if (!quieto) gsap.fromTo(hecho.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: LLEGA });
         } else avisar(texto ?? 'No se ha podido enviar.', grave);
       } catch { avisar('No se ha podido enviar.', true); }
       enviando = false; form.removeAttribute('aria-busy');
@@ -535,7 +552,7 @@ class Firma extends Pieza {
     o.observe(this);
     if (!quieto) {
       this.dataset.ocupada = '1';
-      gsap.fromTo(this.$$('.l'), { scaleY: 0, scaleX: 0.6 }, { scaleY: 1, scaleX: 1, duration: 1.4, ease: ELASTICO, stagger: 0.09, scrollTrigger: { trigger: this, start: 'top 88%' }, onComplete: () => { gsap.set(this.$$('.l'), { clearProps: 'transform' }); delete this.dataset.ocupada; } });
+      gsap.fromTo(this.$$('.l'), { scaleY: 0 }, { scaleY: 1, duration: 1.3, ease: LLEGA, stagger: 0.07, scrollTrigger: { trigger: this, start: 'top 88%' }, onComplete: () => { gsap.set(this.$$('.l'), { clearProps: 'transform' }); delete this.dataset.ocupada; } });
     }
     return () => o.disconnect();
   }
@@ -546,8 +563,7 @@ class Nombre extends Pieza {
   montar({ quieto }: Condiciones) {
     if (quieto) return;
     const l = this.$$('.l');
-    gsap.set(l, { opacity: 1 });
-    gsap.fromTo(l, { scale: 0 }, { scale: 1, duration: 1.4, ease: ELASTICO, stagger: 0.08, delay: 0.2, clearProps: 'transform' });
+    gsap.fromTo(l, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: LLEGA, stagger: 0.03, delay: 0.1, clearProps: 'transform' });
   }
 }
 
@@ -555,7 +571,7 @@ class Nombre extends Pieza {
 class Galeria extends Pieza {
   montar({ movil, quieto }: Condiciones) {
     const quitar = this.$$<HTMLVideoElement>('video').map((v) => cuidarVideo(v, false, quieto));
-    if (!quieto) for (const f of this.$$('[data-crece]')) gsap.fromTo(f, { scale: movil ? 0.8 : 0.62, transformOrigin: movil ? '50% 100%' : f.dataset.crece }, { scale: 1, ease: 'none', scrollTrigger: { trigger: f, start: 'top 100%', end: 'top 40%', scrub: 0.4 } });
+    if (!quieto) for (const f of this.$$('[data-crece]')) gsap.fromTo(f, { scale: 0.94, transformOrigin: movil ? '50% 100%' : f.dataset.crece }, { scale: 1, ease: 'none', scrollTrigger: { trigger: f, start: 'top 100%', end: 'top 50%', scrub: 0.4 } });
     return () => quitar.forEach((q) => q());
   }
 }
@@ -576,14 +592,15 @@ class Servicios extends Pieza {
     for (const fila of this.$$('ol > li')) {
       gsap.timeline({ scrollTrigger: { trigger: fila, start: 'top 90%' } })
         .fromTo(fila, { '--l': 0 }, { '--l': 1, duration: 1.3, ease: 'expo.out' }, 0)
-        .fromTo(fila.querySelector('.que'), { scale: 0.7, opacity: 0, transformOrigin: '0 60%' }, { scale: 1, opacity: 1, duration: 1.1, ease: 'back.out(1.4)', clearProps: 'transform' }, 0.05)
-        .fromTo(fila.querySelectorAll('ul li'), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.04, clearProps: 'transform' }, 0.25)
-        .fromTo(fila.querySelector('i'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.6)', clearProps: 'transform' }, 0.35);
+        .fromTo(fila.querySelector('.que'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: LLEGA, clearProps: 'transform' }, 0.05)
+        .fromTo(fila.querySelectorAll('ul li'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: LLEGA, stagger: 0.03, clearProps: 'transform' }, 0.15)
+        .fromTo(fila.querySelector('i'), { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0.25);
     }
   }
 }
 
 definir('p-inicio', Inicio);
+definir('p-demo', Demo);
 definir('p-servicios', Servicios);
 definir('p-lanzamiento', Lanzamiento);
 definir('p-crece', Crece);
@@ -597,7 +614,7 @@ definir('p-anuncio', Anuncio);
 definir('p-oficios', Oficios);
 definir('p-proceso', Proceso);
 definir('p-precio', Precio);
-definir('p-manchas', Manchas);
+definir('p-cierre', Cierre);
 definir('p-idea-mia', IdeaMia);
 definir('p-firma', Firma);
 definir('p-nombre', Nombre);

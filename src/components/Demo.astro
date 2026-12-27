@@ -1,0 +1,46 @@
+---
+/** Una IA que se puede tocar: se elige una pregunta y se ve cómo contesta y los pasos que da por detrás. Los textos, en `inicio.demo`. */
+import Flecha from './Flecha.astro';
+import { inicio, servicios } from '../ajustes';
+const { escena, preguntas } = inicio.demo;
+const encargo = servicios.lista.find((s) => s.id === 'ia')?.opcion;
+---
+<p-demo data-preguntas={JSON.stringify(preguntas)}>
+  <div class="charla">
+    <div class="empieza">
+      <p>{escena}</p>
+      {preguntas.map((q, i) => <button type="button" data-pregunta={i}>{q.pregunta}<Flecha /></button>)}
+    </div>
+    <div class="hilo" tabindex="-1" inert>
+      <p class="cliente"></p>
+      <p class="contesta"><span class="ve" aria-hidden="true"></span><span class="oculto" aria-live="polite"></span></p>
+      <div class="elige">{[0, 1].map((i) => <button type="button" data-elige={i}></button>)}</div>
+      <div class="fin"><a href="#contacto" data-opcion={encargo}>Quiero algo así</a><button type="button" data-otra>Volver<span class="oculto"> a las preguntas</span></button></div>
+    </div>
+  </div>
+  <ol aria-label="Lo que hace la IA">{preguntas[0].pasos.map(([que]) => <li><i></i><span>{que}</span><em></em></li>)}</ol>
+</p-demo>
+<style>
+  p-demo { --raya: rgb(255 255 255 / 0.18); --tenue: rgb(255 255 255 / 0.68); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem clamp(1.4rem, 2.4vw, 2.6rem); align-items: end; font-size: 0.96rem; line-height: 1.35; }
+  /* Las dos caras ocupan el mismo hueco: al pasar de una a otra nada se mueve de sitio. */
+  .charla { display: grid; align-self: stretch; } .charla > * { grid-area: 1 / 1; align-self: end; transition: opacity 0.35s; } .hilo { opacity: 0; visibility: hidden; } .hilo:focus { outline: none; }
+  p-demo:global(.hablando) .hilo { opacity: 1; visibility: visible; } p-demo:global(.hablando) .empieza { opacity: 0; visibility: hidden; }
+  p { color: var(--tenue); }
+  .empieza p { margin-bottom: 0.55em; } .empieza button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.62em 0; border-top: 1px solid var(--raya); font-weight: 500; text-align: left; transition: color 0.3s, padding 0.45s var(--llega); } .empieza :global(svg) { flex: none; width: 1.05rem; stroke-width: 1.8; color: var(--verde); } .empieza button:hover { color: var(--verde); padding-left: 0.5em; }
+  .hilo { display: grid; gap: 0.5em; } .contesta { min-height: 2.7em; color: var(--blanco); font-weight: 480; font-size: 1.08em; text-wrap: wrap; }
+  .ve::after { content: ''; display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.2em; vertical-align: -0.14em; background: var(--verde); opacity: 0; } p-demo:global(.piensa) .ve::after { animation: late 0.7s steps(2, jump-none) infinite; } p-demo:global(.escribe) .ve::after { opacity: 1; } @keyframes late { from { opacity: 1; } to { opacity: 0.15; } }
+  .elige, .fin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; opacity: 0; visibility: hidden; transition: opacity 0.35s; } .elige, .fin { grid-area: 3 / 1; } p-demo:global(.por-elegir) .elige, p-demo:global(.acabado) .fin { opacity: 1; visibility: visible; }
+  .elige button, .fin a { min-height: 2.6rem; padding: 0.3em 0.95em 0.38em; border: 1px solid rgb(255 255 255 / 0.4); border-radius: var(--esquina); font-weight: 520; transition: background-color 0.3s, border-color 0.3s, color 0.3s; } .fin a { display: grid; align-items: center; white-space: nowrap; background: var(--verde); border-color: var(--verde); color: var(--tinta); } .fin button { min-height: 2.6rem; padding: 0 0.7em; text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--tenue); white-space: nowrap; } .fin button:hover { color: var(--verde); } .elige button:hover { background: var(--blanco); border-color: var(--blanco); color: var(--tinta); } .fin a:hover { background: var(--blanco); border-color: var(--blanco); }
+  p-demo :global(:focus-visible) { outline-color: var(--verde); outline-offset: 2px; }
+
+  ol li { --i: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.7em; padding: 0.62em 0; border-top: 1px solid var(--raya); color: var(--tenue); white-space: nowrap; transition: color 0.4s; } i { width: 0.62em; height: 0.62em; border: 1px solid var(--tenue); transition: background-color 0.3s, border-color 0.3s; } em { font-style: normal; font-size: 0.92em; color: var(--tenue); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 0.4s; }
+  ol li:global(.hecho) { color: var(--blanco); } ol li:global(.hecho) i { background: var(--verde); border-color: var(--verde); } ol li:global(.hecho) em { opacity: 1; }
+
+  /* Cuando le toca a la IA y nadie ha preguntado, los cuatro pasos se encienden uno detrás de otro. */
+  :global(.ia.ya) p-demo:not(:global(.hablando)) i { animation: enciende 0.3s calc(0.3s + var(--i) * 0.45s) both; } li:nth-child(2) { --i: 1; } li:nth-child(3) { --i: 2; } li:nth-child(4) { --i: 3; } @keyframes enciende { to { background: var(--verde); border-color: var(--verde); } }
+
+  @media (max-width: 767px) {
+    p-demo { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; font-size: 1rem; } .empieza button { padding: 0.68em 0; }
+    ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; border-top: 1px solid var(--raya); padding-top: 0.7rem; font-size: 0.88rem; } ol li { border: 0; padding: 0.18em 0; grid-template-columns: auto 1fr; gap: 0.55em; } em { display: none; }
+  }
+</style>

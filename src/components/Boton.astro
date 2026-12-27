@@ -1,19 +1,15 @@
 ---
 import Flecha from './Flecha.astro';
-/** Botón en dos piezas: al pasar por encima, la de la flecha crece. */
-interface Props { /** Sin dirección es un botón de enviar */ href?: string; fuera?: boolean; tono?: 'tinta' | 'blanco'; flecha?: 'verde' | 'menta' | 'blanco'; giro?: number; [x: string]: unknown }
-const { href, fuera = false, tono = 'tinta', flecha = 'verde', giro = fuera ? -45 : 0, ...resto } = Astro.props;
+/** Botón de una pieza. Al pasar por encima, la flecha se enciende. */
+interface Props { /** Sin dirección es un botón de enviar */ href?: string; fuera?: boolean; tono?: 'tinta' | 'blanco' | 'verde'; giro?: number; [x: string]: unknown }
+const { href, fuera = false, tono = 'tinta', giro = fuera ? -45 : 0, ...resto } = Astro.props;
 const Pieza = href ? 'a' : 'button', enlace = href ? { href, ...(fuera && { target: '_blank', rel: 'noopener' }) } : { type: 'submit' as const };
 ---
-<Pieza class:list={['boton', tono]} {...enlace} {...resto}><span class="t"><slot /></span><span class="f" style={`background:var(--${flecha})`}><Flecha giro={giro} /><Flecha giro={giro} /></span></Pieza>
+<Pieza class:list={['boton', tono]} {...enlace} {...resto}><span class="t"><slot /></span><span class="f"><Flecha giro={giro} /></span></Pieza>
 <style>
-  .boton { display: inline-flex; gap: 0.35rem; font-weight: 560; line-height: 1.2; min-height: 3.3rem; }
-  .t { display: grid; align-items: center; padding: 0.4em 1.7em 0.46em; border-radius: 1rem; }
-  .tinta .t { background: var(--tinta); color: var(--blanco); } .blanco .t { background: var(--blanco); color: var(--tinta); }
-  .f { position: relative; width: 3.3rem; border-radius: 1rem; display: grid; place-items: center; overflow: hidden; color: var(--tinta); transition: width 0.55s var(--crece), border-radius 0.55s var(--llega); }
-  .f :global(svg) { grid-area: 1 / 1; transition: translate 0.55s var(--llega); }
-  .f :global(svg:last-child) { translate: -3.400rem 0; }
-  .boton:hover .f, .boton:focus-visible .f { width: 5.2rem; border-radius: 1.65rem; }
-  .boton:hover .f :global(svg:first-child), .boton:focus-visible .f :global(svg:first-child) { translate: 5rem 0; }
-  .boton:hover .f :global(svg:last-child), .boton:focus-visible .f :global(svg:last-child) { translate: 0 0; }
+  .boton { display: inline-flex; align-items: center; min-height: 3.2rem; padding: 0 0.45rem 0 1.4rem; gap: 0.9rem; border: 1px solid var(--tinta); border-radius: var(--esquina); background: var(--tinta); color: var(--blanco); font-weight: 520; line-height: 1.2; transition: background-color 0.35s, color 0.35s; }
+  .t { padding-bottom: 0.06em; } .f { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: calc(var(--esquina) * 0.6); color: var(--verde); transition: background-color 0.35s, color 0.35s; } .f :global(svg) { width: 1.1rem; stroke-width: 1.8; }
+  .blanco { background: transparent; color: var(--tinta); } .blanco .f { color: inherit; }
+  .verde { background: var(--verde); border-color: var(--verde); color: var(--tinta); } .verde .f { color: inherit; }
+  .boton:hover .f, .boton:focus-visible .f { background: var(--verde); color: var(--tinta); } .verde:hover .f, .verde:focus-visible .f { background: var(--tinta); color: var(--verde); }
 </style>

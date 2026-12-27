@@ -14,24 +14,23 @@ const opciones = [...(programa ? [{ t: programa, asunto: `Quiero ${programa}` }]
 const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
 ---
 <footer id="contacto">
-  <p-manchas>
-    <canvas aria-hidden="true"></canvas>
+  <p-cierre>
     <div class:list={['dentro', { corto: !escribir && !vias.length }]}>
-      <h2 class="titulo t2" data-sube>{cierre ? cierre.titular : programa ? <>¿Te lo dejo<br />funcionando?</> : <>¿Qué tienes<br />en la cabeza?</>}</h2>
+      <h2 class="titulo t2" data-sube>{cierre ? cierre.titular : programa ? <>Pide información</> : <>Cuéntame tu proyecto</>}</h2>
       {escribir && (
         <p-idea-mia data-sube><form action="/api/pide" method="post" novalidate>
           <fieldset>
             <legend class="oculto">¿Qué necesitas?</legend>
             {opciones.map((o) => <label><input type="radio" name="necesito" value={o.asunto} checked={o.t === programa} /><span>{o.t}</span></label>)}
           </fieldset>
-          <label for="idea" class="oculto">{cierre ? cierre.pregunta : programa ? 'Tu negocio' : 'Tu idea'}</label>
-          <textarea id="idea" rows="1" name="idea" maxlength="600" enterkeyhint="next" placeholder={cierre ? cierre.pregunta : programa ? 'Cuéntame algo de tu negocio' : 'Escríbela aquí, aunque sea pequeña'}></textarea>
+          <label for="idea" class="oculto">{cierre ? cierre.pregunta : programa ? 'Tu negocio' : 'Tu proyecto'}</label>
+          <textarea id="idea" rows="1" name="idea" maxlength="600" enterkeyhint="next" placeholder={cierre ? cierre.pregunta : programa ? 'Cuéntame algo de tu negocio' : '¿Qué necesitas?'}></textarea>
           <label for="correo" class="oculto">Tu correo</label>
-          <input id="correo" type="email" name="correo" maxlength="200" autocomplete="email" enterkeyhint="send" autocapitalize="off" spellcheck="false" placeholder="Tu correo, para contestarte" required aria-describedby="promesa" />
+          <input id="correo" type="email" name="correo" maxlength="200" autocomplete="email" enterkeyhint="send" autocapitalize="off" spellcheck="false" placeholder="Tu correo" required aria-describedby="promesa" />
           <p class="trampa" aria-hidden="true"><label>No rellenes esto <input type="text" name="empresa" tabindex="-1" autocomplete="off" /></label></p>
           <p class="fallo" role="alert" data-correo={contacto.correo}></p>
-          <div class="manda"><Boton flecha="blanco" data-enviar>Enviar</Boton><p id="promesa"><b>{contacto.promesa}</b> Solo uso tu correo para eso.</p></div>
-        </form><div class="hecho" tabindex="-1" hidden><p class="titulo t2">¡Recibido!</p><p class="t3">Te escribo a <b data-suyo></b> en menos de un día.</p></div></p-idea-mia>
+          <div class="manda"><Boton tono="verde" data-enviar>Enviar</Boton><p id="promesa"><b>{contacto.promesa}</b> Tu correo solo se usa para contestarte.</p></div>
+        </form><div class="hecho" tabindex="-1" hidden><p class="titulo t2">Recibido</p><p class="t3">Te respondo a <b data-suyo></b> en menos de 24 horas.</p></div></p-idea-mia>
       )}
       {(contacto.correo || vias.length > 0) && <p class="vias" data-sube>
         {contacto.correo && <a class="enlace" href={`mailto:${contacto.correo}`}>{contacto.correo}</a>}
@@ -40,32 +39,30 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
       {!escribir && !vias.length && <p class="t3" data-sube>Una frase basta para empezar.</p>}
       {!contacto.correo && dev && <p class="aviso">Falta tu correo: ponlo en src/ajustes.ts. Mientras falte, este cuadro no sale en la web publicada.</p>}
     </div>
-  </p-manchas>
+  </p-cierre>
   <p-firma data-lupa="0.16"><Crecida texto={marca.nombre} desde={0.36} /></p-firma>
   <div class="barra">
-    <p class="firma"><span>{marca.nombre} {new Date().getFullYear()}</span>{contacto.lugar && <span class="lugar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 18.2S3.8 12.500 3.8 7.900a6.200 6.200 0 0 1 12.400 0C16.200 12.500 10 18.200 10 18.200Z" fill="var(--verde)" /><circle cx="10" cy="7.900" r="1.900" fill="var(--blanco)" /></svg>{contacto.lugar}</span>}</p>
+    <p class="firma"><span>{marca.nombre} {new Date().getFullYear()}</span>{contacto.lugar && <span class="lugar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M10 18.2S3.8 12.500 3.8 7.900a6.200 6.200 0 0 1 12.400 0C16.200 12.500 10 18.200 10 18.200Z" /><circle cx="10" cy="7.900" r="1.900" /></svg>{contacto.lugar}</span>}</p>
     <nav aria-label="Pie"><a href="/trabajos">Trabajos</a><a href="/#servicios">Servicios</a><a href="#contenido" class="arriba">Volver arriba</a></nav>
   </div>
 </footer>
 <style>
-  footer { padding: 0 var(--margen) var(--margen); overflow: clip; scroll-margin-top: 1rem; }
-  p-manchas { will-change: transform; display: block; position: relative; border-radius: var(--radio); overflow: hidden; background: radial-gradient(60% 80% at 15% 10%, var(--blanco), transparent), radial-gradient(70% 90% at 90% 90%, var(--menta), transparent), var(--verde); }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .dentro { position: relative; min-height: min(82svh, 50rem); padding: clamp(4.4rem, 5.4vw, 6rem) calc(var(--sangria) - var(--margen)) clamp(2.4rem, 5.4vw, 6rem); display: flex; flex-direction: column; align-items: flex-start; gap: 1.6rem; }
-  .corto { min-height: min(60svh, 30rem); }
-  p-idea-mia { display: grid; width: 100%; margin-top: auto; } p-idea-mia > * { grid-area: 1 / 1; } form { display: grid; gap: 1.4rem; justify-items: start; }
-  textarea, #correo { width: 100%; resize: none; overflow: hidden; font-size: 1.35rem; font-weight: 600; font-stretch: 125%; line-height: 1.08; letter-spacing: -0.02em; padding: 0.4em 0 0.35em; border-bottom: 3px solid var(--tinta); border-radius: 0; field-sizing: content; } textarea::placeholder, #correo::placeholder { color: #35503b; opacity: 1; } textarea:focus, #correo:focus { outline: none; } textarea:focus-visible, #correo:focus-visible { border-bottom-width: 6px; }
-  #correo { font: inherit; font-size: 1.35rem; font-weight: 600; font-stretch: 125%; color: inherit; background: none; border: 0; border-bottom: 3px solid var(--tinta); }
-  .trampa { position: absolute; left: -200vw; } .manda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.6rem; } .manda p { line-height: 1.35; } .manda b { font-weight: 620; }
-  .fallo { font-weight: 560; padding: 0.7rem 1.1rem; border-radius: 1rem; background: var(--blanco); } .fallo:empty { display: none; } .fallo :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
-  .hecho { display: grid; gap: 0.8rem; align-content: start; padding-top: 1rem; } .hecho:focus { outline: none; } .hecho[hidden] { display: none; } .hecho b { overflow-wrap: anywhere; } .oculta { visibility: hidden; } form[aria-busy=true] .manda { opacity: 0.55; }
+  footer { --raya: rgb(255 255 255 / 0.24); --tenue: rgb(255 255 255 / 0.68); padding: 0 var(--sangria) 1.2rem; overflow: clip; background: var(--tinta); color: var(--blanco); } footer :global(:focus-visible) { outline-color: var(--verde); }
+  p-cierre { display: block; }
+  .dentro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.4rem clamp(2rem, 6vw, 7rem); padding: clamp(4.4rem, 13svh, 8rem) 0 clamp(4rem, 11svh, 7rem); } .dentro > h2 { max-width: 8em; }
+  p-idea-mia { display: grid; grid-row: 1 / 3; grid-column: 2; } p-idea-mia > * { grid-area: 1 / 1; } form { display: grid; gap: 1.5rem; justify-items: start; }
+  textarea, #correo { width: 100%; resize: none; overflow: hidden; font: inherit; font-size: 1.35rem; font-weight: 480; line-height: 1.15; letter-spacing: -0.02em; color: inherit; background: none; border: 0; padding: 0.55em 0 0.55em; border-bottom: 1px solid var(--raya); border-radius: 0; field-sizing: content; transition: border-color 0.3s; } textarea::placeholder, #correo::placeholder { color: var(--tenue); opacity: 1; } textarea:hover, #correo:hover { border-color: var(--tenue); } textarea:focus, #correo:focus { outline: none; border-color: var(--verde); } textarea:focus-visible, #correo:focus-visible { box-shadow: 0 1px 0 var(--verde); }
+  .trampa { position: absolute; left: -200vw; } .manda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.6rem; margin-top: 0.4rem; } .manda p { line-height: 1.4; color: var(--tenue); } .manda b { display: block; color: var(--blanco); font-weight: 520; }
+  .fallo { font-weight: 520; padding: 0.7rem 1rem; border-radius: var(--esquina); background: var(--blanco); color: var(--tinta); } .fallo:empty { display: none; } .fallo :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .hecho { display: grid; gap: 0.8rem; align-content: start; } .hecho:focus { outline: none; } .hecho[hidden] { display: none; } .hecho b { overflow-wrap: anywhere; } .oculta { visibility: hidden; } form[aria-busy=true] .manda { opacity: 0.55; }
   fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; } fieldset label { position: relative; cursor: pointer; } fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  fieldset span { display: grid; align-items: center; min-height: 2.9rem; padding: 0.3rem 1.25rem 0.4rem; border: 2px solid var(--tinta); border-radius: 1rem; font-weight: 560; transition: background-color 0.3s, color 0.3s, scale 0.5s var(--crece); } input:checked + span { background: var(--tinta); color: var(--blanco); } input:active + span { scale: 0.94; } input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 3px; }
-  .vias { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; }
-  .aviso { font-size: 0.9rem; padding: 0.6rem 1rem; border: 2px dashed var(--tinta); border-radius: 1rem; background: var(--blanco); }
-  p-firma { display: flex; line-height: 0; font-size: calc((100vw - 2 * var(--margen)) / 2.75); padding: 0.11em 0 0.06em; }
-  .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem; border: 2px solid var(--tinta); border-radius: 1.8rem; padding: 0.4rem 0.45rem 0.4rem 1.5rem; font-weight: 560; font-size: 0.95rem; }
+  fieldset span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.3rem 0.85rem 0.4rem; border: 1px solid var(--raya); border-radius: var(--esquina); font-weight: 480; font-size: 0.96rem; transition: background-color 0.3s, color 0.3s, border-color 0.3s; } fieldset label:hover span { border-color: var(--blanco); } input:checked + span { background: var(--verde); border-color: var(--verde); color: var(--tinta); } input:focus-visible + span { outline: 3px solid var(--verde); outline-offset: 3px; }
+  .vias { align-self: end; display: grid; justify-items: start; gap: 0.1rem; } .vias :global(.enlace) { font-weight: 480; }
+  .aviso { font-size: 0.9rem; padding: 0.6rem 1rem; border: 1px dashed var(--raya); border-radius: var(--esquina); }
+  p-firma { display: flex; line-height: 0; font-size: calc((100vw - 2 * var(--sangria)) / 2.75); padding: 0.09em 0 0.08em; border-top: 1px solid var(--raya); color: var(--verde); }
+  .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem; border-top: 1px solid var(--raya); padding-top: 0.7rem; font-size: 0.95rem; color: var(--tenue); }
   .firma { display: flex; align-items: center; gap: 1.2rem; } .lugar { display: inline-flex; align-items: center; gap: 0.35rem; }
-  .barra nav { display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 2rem); } .barra a { padding-block: 0.6rem; } .arriba { background: var(--verde); border-radius: 1.3rem; padding-inline: 1.3rem; transition: padding 0.5s var(--crece); } .arriba:hover { padding-inline: 1.9rem; }
-  @media (max-width: 767px) { .ancho { display: none; } .barra { justify-content: center; padding: 0.7rem 0.45rem 0.45rem; } .barra nav { width: 100%; justify-content: space-between; padding-left: 0.8rem; } }
+  .barra nav { display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem); } .barra a { padding-block: 0.6rem; transition: color 0.3s; } .barra a:hover { color: var(--blanco); }
+  @media (max-width: 900px) { .dentro { grid-template-columns: minmax(0, 1fr); } p-idea-mia { grid-row: auto; grid-column: auto; } .vias { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; } }
+  @media (max-width: 767px) { .ancho { display: none; } .barra nav { width: 100%; justify-content: space-between; } textarea, #correo { font-size: 1.2rem; } }
 </style>

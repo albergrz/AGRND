@@ -1,8 +1,9 @@
 ---
-/** Lo primero que se ve: qué hago por ti, de un vistazo. La palabra del titular va cambiando y la tarjeta que le toca se levanta. */
+/** Lo primero que se ve: qué hago por ti, de un vistazo. El subrayado pasa de una palabra a otra y, con él, la tarjeta que le toca. */
 import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Boton from './Boton.astro';
+import Demo from './Demo.astro';
 import Flecha from './Flecha.astro';
 import { inicio, lanzamiento } from '../ajustes';
 import { captura, vistas } from '../lib';
@@ -11,25 +12,30 @@ interface Props { trabajos: CollectionEntry<'trabajos'>[]; programa?: Collection
 const { trabajos, programa } = Astro.props;
 ---
 <p-inicio id="inicio">
-  <canvas aria-hidden="true"></canvas>
   <div class="dice">
-    {lanzamiento && <a class="aviso" href="/lanzamiento"><b>{lanzamiento.enlace ? 'Recién lanzado' : 'Próximo lanzamiento'}</b>{lanzamiento.nombre}<Flecha /></a>}
+    {lanzamiento && <a class="aviso" href="/lanzamiento"><i></i>{lanzamiento.enlace ? 'Recién lanzado' : 'Próximo lanzamiento'}: <b>{lanzamiento.nombre}</b><Flecha /></a>}
     <h1 class="titulo" aria-label={inicio.leido}>
-      <span aria-hidden="true">{inicio.antes}</span> <span class="giro" aria-hidden="true">{inicio.ofrezco.map((o, i) => <span class:list={['palabra', { ya: !i }]}>{o.que}</span>)}</span>
+      <span aria-hidden="true">{inicio.ofrezco.map((o, i) => <Fragment>{o.antes}<span class:list={['palabra', { ya: !i }]}>{o.que}</span></Fragment>)}</span>{' '}
       <span class="resto" aria-hidden="true">{inicio.despues}</span>
     </h1>
-    <p class="t3"><b>{inicio.lema}</b> {inicio.entrada}</p>
-    <div class="botones"><Boton href="#contacto" giro={90}>Escríbeme</Boton><Boton href="/trabajos" tono="blanco" flecha="blanco">Ver mi trabajo</Boton></div>
+    <div class="bajo">
+      <p><b>{inicio.lema}</b> {inicio.entrada}</p>
+      <div class="botones"><Boton href="#contacto" giro={90}>Contactar</Boton><Boton href="/trabajos" tono="blanco">Ver trabajos</Boton></div>
+    </div>
   </div>
   <ul>
-    {inicio.ofrezco.map((o, i) => (
-      <li>
-        <a href={`#hago-${o.id}`}>
+    {inicio.ofrezco.map((o, i) => o.id === 'ia' ? (
+      <li class="ia" data-ficha>
+        <div class="titulo-ia"><a class="texto" href="#hago-ia"><h2>{o.nombre}</h2><p>{o.frase}</p></a><small>Demostración</small></div>
+        <Demo />
+      </li>
+    ) : (
+      <li class:list={{ ya: !i }} data-ficha>
+        <a class="entera" href={`#hago-${o.id}`}>
           <div class="texto"><h2>{o.nombre}</h2><p>{o.frase}</p></div>
-          <div class:list={['marco', o.id]} aria-hidden="true" style={o.id === 'software' && programa ? `--c:${programa.data.color}` : undefined}>
-            {o.id === 'web' && trabajos.map((t, k) => <div class:list={['foto', { ya: !k }]} style={`--y:${t.data.encuadre}%`}><Picture src={captura(t.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(max-width: 767px) 38vw, 30vw" alt="" loading={k ? 'lazy' : 'eager'} /></div>)}
-            {o.id === 'software' && programa && <div class="pantalla"><Picture src={captura(programa.id, vistas(programa).grande, 1)} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(max-width: 767px) 38vw, 28vw" alt="" loading="eager" /></div>}
-            {o.id === 'ia' && <div class="charla">{inicio.charla.map((t, k) => <p class={k % 2 ? 'mio' : 'suyo'}>{t}</p>)}</div>}
+          <div class:list={['marco', o.id]} aria-hidden="true">
+            {o.id === 'web' && trabajos.map((t, k) => <div class:list={['foto', { ya: !k }]} style={`--y:${t.data.encuadre}%`}><Picture src={captura(t.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(max-width: 767px) 38vw, (max-width: 1023px) 48vw, 24vw" alt="" loading={k ? 'lazy' : 'eager'} /></div>)}
+            {o.id === 'software' && programa && <div class="pantalla"><Picture src={captura(programa.id, vistas(programa).grande, 1)} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(max-width: 767px) 38vw, (max-width: 1023px) 42vw, 22vw" alt="" loading="eager" /></div>}
           </div>
         </a>
       </li>
@@ -37,40 +43,42 @@ const { trabajos, programa } = Astro.props;
   </ul>
 </p-inicio>
 <style>
-  p-inicio { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); margin: var(--margen) var(--margen) 0; min-height: calc(100svh - 2 * var(--margen)); padding: clamp(4.8rem, 10.6svh, 7.4rem) clamp(0.7rem, 1.3vw, 1.3rem) clamp(0.7rem, 1.3vw, 1.3rem); border-radius: var(--radio); overflow: clip; background: radial-gradient(60% 80% at 15% 10%, var(--blanco), transparent), radial-gradient(70% 90% at 90% 90%, var(--menta), transparent), var(--lima); }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; } canvas:global(.ya) { opacity: 0.55; }
-  .dice, ul { position: relative; }
-  .dice { display: grid; justify-items: center; text-align: center; }
-  .aviso { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.32rem 0.9rem 0.36rem 0.4rem; border-radius: 1rem; background: var(--blanco); font-size: 0.92rem; font-weight: 560; transition: padding 0.5s var(--crece); } .aviso b { padding: 0.28em 0.85em 0.34em; border-radius: 0.75rem; background: var(--verde); font-weight: 560; } .aviso :global(svg) { width: 0.95rem; } .aviso:hover { padding-right: 1.3rem; }
-  h1 { margin-top: clamp(0.7rem, 2svh, 1.6rem); font-size: min(6.7vw, 11svh); line-height: 1.02; letter-spacing: -0.045em; }
-  .giro { position: relative; display: inline-grid; justify-items: center; vertical-align: bottom; padding: 0.02em 0.24em 0.1em; border-radius: 0.3em; background: var(--tinta); color: var(--verde); overflow: clip; line-height: 1; }
-  .palabra { grid-area: 1 / 1; white-space: nowrap; visibility: hidden; position: absolute; } .palabra:global(.ya) { visibility: visible; position: relative; } .resto { display: block; }
-  .dice > p { max-width: 35em; margin-top: clamp(0.8rem, 2.4svh, 1.6rem); font-size: clamp(1.12rem, 0.98rem + 0.55vw, 1.55rem); font-weight: 430; line-height: 1.36; letter-spacing: -0.01em; text-wrap: balance; } .dice > p b { font-weight: 620; }
-  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0.9rem; margin-top: clamp(0.9rem, 2.4svh, 1.9rem); }
+  p-inicio { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 100svh; padding: clamp(6rem, 14svh, 9rem) var(--sangria) clamp(1.2rem, 3svh, 2.4rem); }
+  .aviso { display: inline-flex; align-items: center; gap: 0.35em; font-size: 0.98rem; color: var(--suave); transition: color 0.3s; } .aviso b { color: var(--tinta); font-weight: 560; } .aviso i { width: 0.55rem; height: 0.55rem; margin-right: 0.35em; background: var(--verde); outline: 1px solid rgb(20 40 26 / 0.25); } .aviso :global(svg) { width: 0.95rem; margin-left: 0.25em; stroke-width: 1.8; transition: translate 0.4s var(--llega); } .aviso:hover { color: var(--tinta); } .aviso:hover :global(svg) { translate: 0.25rem 0; }
+  h1 { margin: clamp(0.8rem, 2.4svh, 1.6rem) 0 0 -0.045em; font-size: min(8.3vw, 14.4svh); line-height: 1; letter-spacing: -0.05em; }
+  .palabra { position: relative; display: inline-block; z-index: 0; } .resto { display: block; }
+  .palabra::after { content: ''; position: absolute; z-index: -1; left: 0.05em; right: 0; bottom: 0.03em; height: 0.13em; background: var(--verde); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.7s var(--llega); } .palabra:global(.ya)::after { transform: none; transform-origin: 0 50%; }
+  .bajo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.4rem 3rem; margin-top: clamp(1.1rem, 3.4svh, 2.2rem); } .bajo p { max-width: 34em; font-size: clamp(1.1rem, 0.98rem + 0.42vw, 1.45rem); line-height: 1.4; letter-spacing: -0.01em; color: var(--suave); } .bajo b { display: block; color: var(--tinta); font-weight: 560; }
+  .botones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 0.9vw, 0.9rem); margin-top: clamp(1.5rem, 3.8svh, 3rem); min-height: 14rem; }
-  li { min-width: 0; } li a { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.9rem; padding: 1.1rem 0.7rem 0.7rem; border-radius: calc(var(--radio) - 0.8rem); background: var(--blanco); transition: transform 0.7s var(--crece), box-shadow 0.5s; }
-  li:global(.ya) a, li a:hover { transform: translateY(-0.75rem); box-shadow: 0 1.6rem 2.6rem -1.4rem rgb(20 40 26 / 0.35); }
-  .texto { padding: 0 0.6rem; } h2 { font-size: clamp(1.3rem, 1.05rem + 0.85vw, 1.9rem); font-weight: 620; font-stretch: 118%; line-height: 1.1; letter-spacing: -0.02em; } .texto p { margin-top: 0.3rem; color: var(--suave); line-height: 1.35; font-size: 0.98rem; }
-  .marco { position: relative; overflow: hidden; border-radius: calc(var(--radio) - 1.5rem); background: var(--brote); }
+  ul { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 1rem clamp(1rem, 1.9vw, 2rem); margin-top: clamp(1.6rem, 5svh, 3.4rem); min-height: 17rem; }
+  /* Las tarjetas comparten filas: si a una le baja el texto a dos líneas, las imágenes siguen alineadas. */
+  li { min-width: 0; } li, .entera { grid-row: span 2; display: grid; grid-template-rows: subgrid; } .entera { position: relative; padding-top: 1rem; }
+  /* La raya de cada tarjeta. La de la que toca se llena de lado a lado. */
+  .entera::before, .entera::after, .ia::after { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--linea); } .entera::after, .ia::after { height: 2px; background: var(--tinta); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.7s var(--llega); } li:global(.ya) .entera::after, .ia:global(.ya)::after { transform: none; transform-origin: 0 50%; }
+  h2 { font-size: clamp(1.15rem, 1rem + 0.5vw, 1.5rem); font-weight: 560; font-stretch: 104%; line-height: 1.2; letter-spacing: -0.02em; } .texto p { margin-top: 0.15rem; color: var(--suave); line-height: 1.35; font-size: 0.98rem; }
+  /* La de IA es la protagonista: un panel entero, con la demostración dentro. */
+  .ia { position: relative; grid-template-rows: auto minmax(0, 1fr); gap: 0.9rem; padding: clamp(1rem, 1.5vw, 1.5rem) clamp(1.1rem, 1.8vw, 1.9rem) clamp(0.7rem, 1.1vw, 1.1rem); border-radius: var(--radio); background: var(--tinta); color: var(--blanco); overflow: hidden; } .ia::after { height: 3px; background: var(--verde); }
+  .titulo-ia { position: relative; } .titulo-ia .texto { display: block; } small { position: absolute; top: 0; right: 0; } .titulo-ia .texto p, small { color: rgb(255 255 255 / 0.68); } small { font-size: 0.86rem; line-height: 1.7; } .titulo-ia a:focus-visible { outline-color: var(--verde); }
+  .marco { position: relative; overflow: hidden; border-radius: var(--radio); background: var(--lima); }
   .marco :global(picture) { display: block; height: 100%; } .marco :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .foto { position: absolute; inset: 0; visibility: hidden; } .marco .foto :global(img) { object-position: 50% var(--y); } .foto:global(.ya) { visibility: visible; }
-  .software { background: var(--c, var(--verde)); } .pantalla { position: absolute; left: 9%; right: 9%; top: 11%; aspect-ratio: 1.6; border-radius: 0.8rem; overflow: hidden; box-shadow: 0 1rem 2rem -0.6rem rgb(5 9 30 / 0.5); }
-  .ia { background: var(--verde); container-type: size; } .charla { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; padding: 0.8rem 1.1rem; font-weight: 540; font-size: clamp(0.95rem, 0.8rem + 0.4vw, 1.2rem); line-height: 1.22; } .charla p { max-width: 84%; padding: 0.5em 0.9em 0.58em; border-radius: 1.1em; } .suyo { align-self: flex-start; background: var(--blanco); border-bottom-left-radius: 0.3em; transform-origin: 0 100%; } .mio { align-self: flex-end; background: var(--tinta); color: var(--blanco); border-bottom-right-radius: 0.3em; transform-origin: 100% 100%; }
-  /* Si la tarjeta es baja, con dos mensajes basta. */
-  @container (max-height: 11.5rem) { .charla p:nth-child(n + 3) { display: none; } }
-  @container (max-height: 7.5rem) { .charla { gap: 0.3rem; padding-block: 0.4rem; font-size: 0.9rem; } }
+  .pantalla { position: absolute; left: 10%; right: 10%; top: 12%; aspect-ratio: 1.6; border-radius: 0.35rem; overflow: hidden; box-shadow: 0 0.8rem 2rem -0.8rem rgb(10 20 14 / 0.45); }
 
   @media (max-width: 767px) {
-    p-inicio { padding: 4.9rem 0.6rem 0.6rem; min-height: 0; border-radius: 1.7rem; }
-    .aviso { font-size: 0.85rem; } h1 { font-size: min(12.4vw, 4rem); line-height: 1.04; margin-top: 0.9rem; } .giro { display: grid; width: max-content; margin: 0.06em auto; }
-    .dice > p { font-size: 1.05rem; margin-top: 0.8rem; padding-inline: 0.5rem; } .botones { margin-top: 1rem; } .botones { flex-wrap: nowrap; gap: 0.5rem; } .botones :global(.f) { display: none; } .botones :global(.t) { padding-inline: 1.35em; }
-    ul { grid-template-columns: minmax(0, 1fr); min-height: 0; margin-top: 1.3rem; gap: 0.45rem; } li a { grid-template: auto / minmax(0, 1fr) 36%; align-items: center; gap: 0.5rem; padding: 0.45rem 0.45rem 0.45rem 0.4rem; border-radius: 1.25rem; } li:global(.ya) a, li a:hover { transform: scale(1.018); }
-    h2 { font-size: 1.22rem; } .texto p { font-size: 0.9rem; line-height: 1.28; margin-top: 0.15rem; } .marco { height: 5.4rem; border-radius: 0.95rem; }
-    .charla { padding: 0.45rem; gap: 0.25rem; font-size: 0.7rem; } .charla p { max-width: 94%; } .pantalla { border-radius: 0.4rem; }
+    p-inicio { padding-top: 5.9rem; min-height: 0; }
+    .aviso { font-size: 0.92rem; } h1 { font-size: min(13.2vw, 4.6rem); line-height: 1.02; margin-top: 0.9rem; } .resto { display: inline; }
+    .bajo { margin-top: 1rem; gap: 1.1rem; } .bajo p { font-size: 1.05rem; } .botones { width: 100%; } .botones > :global(*) { flex: 1; justify-content: space-between; padding-left: 1rem; white-space: nowrap; }
+    ul { grid-template: none / minmax(0, 1fr); min-height: 0; margin-top: 1.5rem; gap: 0; } li, .entera { grid-row: auto; } li { grid-template: none / minmax(0, 1fr); }
+    /* En el móvil la demostración va primero: es lo que se puede tocar. */
+    .ia { order: -1; margin-bottom: 1.4rem; padding: 1.1rem 1.1rem 1rem; } li:nth-child(1) .entera::before { display: none; }
+    .entera { grid-template: auto / minmax(0, 1fr) 34%; align-items: center; gap: 1rem; padding-block: 0.8rem; }
+    h2 { font-size: 1.15rem; } .texto p { font-size: 0.92rem; line-height: 1.3; } .marco { height: 5rem; }
   }
   /* Portátiles bajos: las tarjetas se quedan en lo justo. */
-  @media (min-width: 768px) and (max-height: 760px) { .texto p { display: none; } p-inicio { padding-top: 4.6rem; } ul { min-height: 9.6rem; margin-top: 1.5rem; } h1 { font-size: min(6.7vw, 10svh); } }
+  @media (min-width: 768px) and (max-height: 760px) { p-inicio { padding-top: 5.4rem; padding-bottom: 1.1rem; } ul { min-height: 14.5rem; margin-top: 1.2rem; } h1 { font-size: min(8.3vw, 11.4svh); margin-top: 0.6rem; } .bajo { margin-top: 1rem; } }
+  /* Más bajos todavía: el titular en una línea, para que la demostración se vea entera. */
+  @media (min-width: 1100px) and (max-height: 690px) { h1 { font-size: 4.9vw; } .resto { display: inline; } }
   /* Tableta de pie: si las tarjetas llenaran la pantalla saldrían larguísimas. */
-  @media (min-width: 768px) and (orientation: portrait) { p-inicio { min-height: 0; } ul { height: 21rem; } h1 { font-size: 8.4vw; } .pantalla { left: 0.7rem; right: -40%; top: 0.7rem; } }
+  @media (min-width: 768px) and (orientation: portrait) { p-inicio { min-height: 0; } ul { grid-template: auto 15rem auto / 1fr 1fr; } .ia { grid-column: 1 / 3; grid-row: 3; margin-top: 0.6rem; padding: 1.5rem; } h1 { font-size: 9.6vw; } }
 </style>

@@ -12,19 +12,45 @@ export const marca = {
 
 /** Lo primero que se ve al entrar: qué haces por quien entra, de un vistazo. */
 export const inicio = {
-  /** «Te hago [una web] para tu negocio.» Lo de en medio va cambiando. */
-  antes: 'Te hago',
+  /** «Webs, software e IA para tu negocio.» Cada palabra se subraya a la vez que su tarjeta. */
   despues: 'para tu negocio.',
   /** Lo que leen Google y los lectores de pantalla. */
-  leido: 'Desarrollo web, software a medida e IA para tu negocio.',
+  leido: 'Webs, software e IA para tu negocio.',
   lema: 'Tu idea, pero en grande.',
-  entrada: 'La diseño y la programo desde cero, con el precio cerrado antes de empezar.',
+  entrada: 'Diseño y desarrollo a medida, con el precio cerrado antes de empezar.',
   ofrezco: [
-    { id: 'web', que: 'una web', nombre: 'Desarrollo web', frase: 'Para que te entiendan y te escriban.' },
-    { id: 'software', que: 'un software', nombre: 'Software a medida', frase: 'Para llevar las cuentas sin libreta.' },
-    { id: 'ia', que: 'una IA', nombre: 'IA para empresas', frase: 'Para contestar aunque estés cerrado.' },
+    { id: 'web', antes: '', que: 'Webs', nombre: 'Desarrollo web', frase: 'Para que te entiendan y te escriban.' },
+    { id: 'software', antes: ', ', que: 'software', nombre: 'Software a medida', frase: 'Para llevar las cuentas sin libreta.' },
+    { id: 'ia', antes: ' e ', que: 'IA', nombre: 'IA para empresas', frase: 'Para contestar aunque estés cerrado.' },
   ],
-  charla: ['¿Hay hueco el sábado?', 'Sí, a las 10:30 y a las 12.', 'A las 12'],
+  /** La demostración de la tarjeta de IA. Las respuestas están escritas aquí: no llama a ninguna IA ni cuesta nada.
+      Cada pregunta da cuatro pasos, dos antes de contestar y dos al elegir una opción. Donde pone {} sale lo elegido (en los pasos, solo lo que va antes de la coma). */
+  demo: {
+    escena: 'Son las 23:47 y la peluquería está cerrada. Pregúntale algo:',
+    preguntas: [
+      {
+        pregunta: '¿Hay hueco el sábado?',
+        pasos: [['Lee el mensaje', '23:47'], ['Mira la agenda', 'sábado'], ['Apunta la cita', '{}'], ['Manda el aviso', 'viernes']],
+        respuesta: 'Sí, a las 10:30 y a las 12:00. ¿Cuál prefieres?',
+        opciones: ['10:30', '12:00'],
+        cierre: 'Hecho: sábado a las {}. El viernes te lo recuerdo.',
+      },
+      {
+        pregunta: '¿Cuánto cuesta un corte?',
+        pasos: [['Lee el mensaje', '23:47'], ['Mira las tarifas', 'cortes'], ['Apunta la cita', '{}'], ['Manda el aviso', 'viernes']],
+        respuesta: 'De mujer, 22 €. De hombre, 14 €. ¿Te apunto el sábado?',
+        opciones: ['10:30', '12:00'],
+        cierre: 'Hecho: sábado a las {}. El viernes te lo recuerdo.',
+      },
+      {
+        pregunta: 'Necesito cambiar mi cita',
+        pasos: [['Lee el mensaje', '23:47'], ['Encuentra la cita', 'jueves'], ['Cambia el día', '{}'], ['Libera el hueco', 'jueves']],
+        respuesta: 'La tienes el jueves a las 17:00. ¿A cuándo la paso?',
+        opciones: ['Viernes, 11:00', 'Sábado, 12:00'],
+        cierre: 'Cambiada al {}. La del jueves queda anulada.',
+      },
+    ],
+  },
 };
 
 export interface Lanzamiento {
@@ -40,8 +66,8 @@ export interface Lanzamiento {
 }
 /** Todo lo que se puede pedir, escrito, justo debajo del principio. `opcion` es lo que queda marcado en el formulario. */
 export const servicios = {
-  titular: ['Todo lo que', 'puedes pedirme'],
-  entrada: 'Una cosa o varias a la vez. Todo hecho a tu medida.',
+  titular: 'Servicios',
+  entrada: 'Diseño, desarrollo y automatización. Cada proyecto se hace a medida.',
   lista: [
     { id: 'web', nombre: 'Desarrollo web', opcion: 'Quiero una web', frase: 'Diseño UI/UX y programación, sin plantillas', cosas: ['Webs corporativas', 'Landing pages', 'E-commerce', 'Diseño UI/UX', 'Webs 3D interactivas', 'WordPress a medida', 'Rediseño web'] },
     { id: 'software', nombre: 'Software a medida', opcion: 'Quiero software a medida', frase: 'Aplicaciones para gestionar tu negocio', cosas: ['Aplicaciones web', 'Apps móviles (PWA)', 'Software de gestión', 'Dashboards', 'Reservas online', 'Control de caja', 'Extensiones de Chrome'] },
@@ -84,7 +110,7 @@ export const precio = {
 export const contacto = {
   correo: 'info@agrndstudio.com',
   /** Lo que prometes junto al formulario. El correo que te llega te recuerda hasta cuándo tienes. */
-  promesa: 'Contesto en menos de un día.',
+  promesa: 'Respuesta en menos de 24 horas.',
   /** Sale abajo del todo, junto a la chincheta. */
   lugar: 'Madrid',
   x: 'agrndstudio', // solo el usuario, sin @

@@ -16,16 +16,16 @@ const destacados = enPortada.map((id) => todos.find((t) => t.id === id)).filter(
   <Inicio trabajos={destacados} programa={hechos.find((p) => p.data.vive === 'tableta')} />
   <div class="parte"><Servicios /></div>
   <section id="trabajos" class="parte" aria-labelledby="trabajos-t">
-    <p-sube class="cabeza"><h2 class="titulo t2" id="trabajos-t" data-sube>Trabajos<br />destacados</h2><p class="t3" data-sube>Ábrelos: funcionan de verdad, no son dibujos.</p></p-sube>
+    <p-sube class="cabeza"><h2 class="titulo t2" id="trabajos-t" data-sube>Trabajos destacados</h2><p class="t3" data-sube>Proyectos completos, para abrir y recorrer.</p></p-sube>
     <Obras obras={destacados.map(obraWeb)} pared />
-    <p class="todos"><Boton href="/trabajos">Ver todos los trabajos</Boton></p>
+    <p class="todos"><Boton href="/trabajos" tono="blanco">Ver todos los trabajos</Boton></p>
   </section>
   <div class="parte"><Pie /></div>
 </Base>
 <style>
   /* La misma distancia entre todas las partes. */
   .parte { margin-top: clamp(6rem, 18svh, 11rem); scroll-margin-top: 5.5rem; }
-  .cabeza { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1.2rem 4rem; padding: 0 var(--sangria) clamp(2.4rem, 7svh, 4.6rem); } .cabeza .t3 { max-width: 15em; font-weight: 480; font-stretch: 108%; line-height: 1.3; }
+  .cabeza { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.8rem 4rem; padding: 0 var(--sangria) clamp(1.8rem, 5svh, 3.2rem); } .cabeza .t3 { font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.3rem); line-height: 1.4; letter-spacing: -0.01em; color: var(--suave); }
   .todos { display: grid; justify-items: center; margin-top: clamp(3rem, 6vw, 6rem); }
   @media (max-width: 767px) { .cabeza { grid-template-columns: 1fr; padding-bottom: 2rem; } }
 </style>

@@ -2,16 +2,8 @@
 import { gsap, lenis, limitar, quieto, ScrollTrigger, suave } from './nucleo';
 import { iniciarLupa } from './lupa';
 
-let anterior = 0;
-
-function fotograma() {
-  const s = window.scrollY, salto = s - anterior;
-  anterior = s;
-  const c = document.documentElement.classList;
-  // La cabecera se aparta al bajar y vuelve al subir.
-  if (Math.abs(salto) > 1.5) c.toggle('recogida', salto > 0 && s > window.innerHeight * 0.25);
-  c.toggle('bajada', s > 40);
-}
+/** La cabecera se queda siempre arriba; al bajar toma fondo para que se lea sobre lo que pase por debajo. */
+function fotograma() { document.documentElement.classList.toggle('bajada', window.scrollY > 40); }
 
 /** Enlaces a una parte de esta misma página: se llega deslizando, sin salto seco. */
 function irA(e: MouseEvent) {
@@ -33,38 +25,24 @@ function irA(e: MouseEvent) {
   });
 }
 
-/** Apunta dónde se ha pulsado: de ahí crece la página nueva. */
+/** Si se ha pulsado una imagen, la prepara para que siga en la página nueva. */
 function apuntar(e: MouseEvent) {
   const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
   if (!a || a.target) return;
-  const r = a.getBoundingClientRect(), teclado = e.detail === 0;
-  const raiz = document.documentElement;
-  raiz.style.setProperty('--px', `${teclado ? r.left + r.width / 2 : e.clientX}px`);
-  raiz.style.setProperty('--py', `${teclado ? r.top + r.height / 2 : e.clientY}px`);
   for (const f of document.querySelectorAll<HTMLElement>('[data-foto]')) f.style.viewTransitionName = 'none';
   // Si el enlace lleva una imagen, es ella la que crece hasta ocupar su sitio en la otra página.
   const foto = a.querySelector<HTMLElement>('[data-foto]') ?? a.closest('[data-ficha]')?.querySelector<HTMLElement>('[data-foto]');
-  raiz.classList.toggle('con-foto', !!foto);
+  document.documentElement.classList.toggle('con-foto', !!foto);
   if (foto) foto.style.viewTransitionName = 'foto';
 }
 
 export function iniciarNavegacion() {
-  // Con el formulario delante sobra el botón que lleva a él.
-  let cerca: IntersectionObserver | undefined;
-  document.addEventListener('astro:page-load', () => {
-    cerca?.disconnect();
-    const c = document.getElementById('contacto');
-    if (!c) return;
-    cerca = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('en-contacto', e.isIntersecting), { rootMargin: '0px 0px -45% 0px' });
-    cerca.observe(c);
-  });
-  document.addEventListener('astro:page-load', () => { anterior = window.scrollY; requestAnimationFrame(() => ScrollTrigger.refresh()); });
+  document.addEventListener('astro:page-load', () => requestAnimationFrame(() => ScrollTrigger.refresh()));
   document.addEventListener('astro:before-preparation', () => lenis.stop());
   // Astro cambia los atributos de <html> con cada página: hay que llevarse las clases.
   document.addEventListener('astro:before-swap', (e) => {
     const doc = (e as Event & { newDocument: Document }).newDocument, vieja = document.documentElement, nueva = doc.documentElement;
     for (const c of ['js', 'lenis', 'lenis-smooth', 'con-foto']) if (vieja.classList.contains(c)) nueva.classList.add(c);
-    for (const v of ['--px', '--py']) nueva.style.setProperty(v, vieja.style.getPropertyValue(v));
     const llegada = doc.querySelector<HTMLElement>('[data-llegada]');
     if (llegada && vieja.classList.contains('con-foto')) llegada.style.viewTransitionName = 'foto';
   });

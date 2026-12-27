@@ -38,7 +38,7 @@ const compartir = await getImage({ src: captura(id, 'escritorio', 1), width: 120
     </p-galeria>
 
     {siguiente && <a class="siguiente" href={`/trabajos/${siguiente.id}`}>
-      <div class="s-texto"><span class="t3">El siguiente</span><span class="titulo t1">{siguiente.data.nombre}</span></div>
+      <div class="s-texto"><span class="t3">Siguiente trabajo</span><span class="titulo t1">{siguiente.data.nombre}</span></div>
       <div class="s-foto" data-foto><Picture src={captura(siguiente.id, 'escritorio', 1)} formats={['avif', 'webp']} widths={[700, 1200]} sizes="50vw" alt="" loading="lazy" /></div>
       <i aria-hidden="true"><Flecha /></i>
     </a>}
@@ -46,18 +46,18 @@ const compartir = await getImage({ src: captura(id, 'escritorio', 1), width: 120
   <Pie />
 </Base>
 <style>
-  p-galeria { display: block; padding-inline: var(--margen); }
-  .grande { position: relative; aspect-ratio: 16 / 10; max-height: calc(100svh - 2 * var(--margen)); width: 100%; border-radius: var(--radio); overflow: hidden; background: var(--lima); }
+  p-galeria { display: block; padding-inline: var(--sangria); }
+  .grande { position: relative; aspect-ratio: 16 / 10; max-height: calc(100svh - 7rem); width: 100%; border-radius: var(--radio); overflow: hidden; background: var(--lima); }
   .grande :global(img), video, figure :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; } video:global(.viva) { opacity: 1; }
-  .texto { display: grid; gap: 1.2em; max-width: 44rem; margin: clamp(5rem, 17svh, 10rem) 0 clamp(5rem, 17svh, 10rem) clamp(0rem, 27vw, 32rem); font-size: 1.12em; line-height: 1.55; padding-inline: calc(var(--sangria) - var(--margen)) 1rem; }
-  .texto :global(p:first-child) { font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.4rem); font-weight: 560; font-stretch: 115%; line-height: 1.16; letter-spacing: -0.02em; }
-  .muestras { display: grid; grid-template-columns: 1.85fr 1fr; gap: 0.7rem; }
+  .texto { display: grid; gap: 1.2em; max-width: 44rem; margin: clamp(5rem, 17svh, 10rem) 0 clamp(5rem, 17svh, 10rem) clamp(0rem, 27vw, 32rem); font-size: 1.12em; line-height: 1.55; }
+  .texto :global(p:first-child) { font-size: clamp(1.4rem, 1.1rem + 1.1vw, 2.1rem); font-weight: 520; font-stretch: 105%; line-height: 1.25; letter-spacing: -0.022em; }
+  .muestras { display: grid; grid-template-columns: 1.85fr 1fr; gap: clamp(0.7rem, 1.6vw, 1.8rem); }
   figure { will-change: transform; position: relative; border-radius: var(--radio); overflow: hidden; background: var(--lima); } .a, .c { aspect-ratio: 1.6; } .b { grid-column: 2; grid-row: 1 / 3; }
-  .siguiente { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; margin: clamp(5rem, 17svh, 10rem) var(--margen) 0.7rem; min-height: 26rem; border-radius: var(--radio); background: var(--lima); overflow: hidden; }
-  .s-texto { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding: clamp(1.6rem, 3.4vw, 3.6rem); } .s-texto .t3 { font-weight: 560; }
-  .s-foto { align-self: end; aspect-ratio: 1.6; width: 78%; justify-self: end; border-radius: var(--radio) 0 0 0; overflow: hidden; transition: width 0.8s var(--llega); } .s-foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .siguiente i { position: absolute; top: clamp(1.4rem, 3vw, 3rem); right: clamp(1.4rem, 3vw, 3rem); width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--verde); display: grid; place-items: center; transition: scale 0.6s var(--crece); }
-  .siguiente:hover .s-foto, .siguiente:focus-visible .s-foto { width: 100%; } .siguiente:hover i { scale: 1.3; }
-  @media (max-width: 767px) { .texto { margin-left: 0; padding-inline: calc(var(--sangria) - var(--margen)); } .muestras { grid-template-columns: 1fr; } .b { grid-column: 1; grid-row: auto; aspect-ratio: 0.6; } .siguiente { grid-template-columns: 1fr; } .s-foto { width: 90%; } .siguiente .t1 { font-size: 20vw; } }
+  .siguiente { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; margin: clamp(5rem, 17svh, 10rem) var(--sangria); min-height: 22rem; border-radius: var(--radio); background: var(--lima); overflow: hidden; }
+  .s-texto { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding: clamp(1.6rem, 3.4vw, 3.6rem); } .s-texto .t3 { color: var(--suave); }
+  .s-foto { position: relative; align-self: stretch; overflow: hidden; } .s-foto :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: scale 0.9s var(--llega); }
+  .siguiente i { position: absolute; top: clamp(1rem, 1.8vw, 1.8rem); right: clamp(1rem, 1.8vw, 1.8rem); width: 3rem; height: 3rem; border-radius: var(--esquina); background: var(--tinta); color: var(--blanco); display: grid; place-items: center; transition: background-color 0.35s, color 0.35s; }
+  .siguiente:hover .s-foto :global(img) { scale: 1.02; } .siguiente:hover i, .siguiente:focus-visible i { background: var(--verde); color: var(--tinta); }
+  @media (max-width: 767px) { .texto { margin-left: 0; } .muestras { grid-template-columns: 1fr; } .b { grid-column: 1; grid-row: auto; aspect-ratio: 0.6; } .siguiente { grid-template-columns: 1fr; } .s-foto { aspect-ratio: 1.6; } .siguiente .t1 { font-size: 13vw; } }
 </style>

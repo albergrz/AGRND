@@ -1,13 +1,14 @@
 @font-face { font-family: 'Special Gothic Variable'; font-style: normal; font-display: swap; font-weight: 400 700; font-stretch: 75% 125%; src: url('@fontsource-variable/special-gothic/files/special-gothic-latin-standard-normal.woff2') format('woff2-variations'); }
 
 :root {
-  --blanco: #ffffff; --brote: #f1f9e8; --lima: #dff7c2; --verde: #bdf09a; --menta: #c6f3d6;
-  --tinta: #14281a; --suave: #536558; --linea: #cfdcc8;
+  /* El verde claro es solo un acento: subraya, marca y señala. Los fondos son blancos, grises o tinta. */
+  --blanco: #ffffff; --brote: #f5f6f3; --lima: #edf0ea; --verde: #bdf09a; --menta: #e3e9e0;
+  --tinta: #14281a; --suave: #536558; --linea: #d8ded4;
   --letra: 'Special Gothic Variable', 'Arial Nova', Arial, sans-serif;
   --margen: clamp(0.65rem, 1.4vw, 1.5rem);          /* lo que separa los bloques del borde */
-  --sangria: clamp(1.15rem, 7.6vw, 9rem);           /* donde empieza el texto */
-  --radio: clamp(1.7rem, 3.2vw, 3.2rem);
-  --crece: cubic-bezier(0.2, 1.25, 0.3, 1);
+  --sangria: clamp(1.15rem, 4.6vw, 5.4rem);          /* donde empieza el texto */
+  --radio: clamp(0.4rem, 0.6vw, 0.6rem); --esquina: 0.3rem;
+  --crece: cubic-bezier(0.16, 1, 0.3, 1);
   --llega: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -24,14 +25,14 @@ button { cursor: pointer; }
 h1, h2, h3, p { text-wrap: pretty; }
 ::selection { background: var(--verde); }
 [tabindex='-1']:focus { outline: none; }
-:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; border-radius: 10px; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; border-radius: var(--esquina); }
 
-.titulo { font-weight: 620; font-stretch: 125%; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.titulo { font-weight: 540; font-stretch: 108%; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
 .t1 { font-size: clamp(3.2rem, 9vw, 10.4rem); line-height: 0.96; letter-spacing: -0.045em; }
 .t2 { font-size: clamp(2.05rem, 1.1rem + 3.5vw, 4.7rem); }
 .t3 { font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.9rem); line-height: 1.15; letter-spacing: -0.02em; }
 .suave { color: var(--suave); }
-.chapa { display: inline-block; padding: 0.42em 1.1em 0.46em; border-radius: 0.8em; background: var(--verde); font-weight: 560; font-size: 0.9rem; line-height: 1.25; }
+.chapa { display: inline-block; padding: 0.36em 0.8em 0.42em; border: 1px solid var(--linea); border-radius: var(--esquina); font-weight: 500; font-size: 0.9rem; line-height: 1.25; }
 
 /* Subrayado que se encoge y vuelve a crecer. */
 .enlace { position: relative; display: inline-block; padding-block: 0.3em; font-weight: 560; }
@@ -42,14 +43,13 @@ h1, h2, h3, p { text-wrap: pretty; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Cambio de página: la nueva crece en círculo desde donde has pulsado. Si pulsas una imagen, crece la imagen. */
-::view-transition-old(root) { animation: 0.9s linear both quieta; z-index: 0; }
-::view-transition-new(root) { animation: 0.9s cubic-bezier(0.7, 0, 0.2, 1) both circulo; z-index: 1; }
+::view-transition-old(root) { animation: 0.22s linear both sale; }
+::view-transition-new(root) { animation: 0.45s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both llega; }
 .con-foto::view-transition-old(root) { animation: 0.3s linear both sale; }
 .con-foto::view-transition-new(root) { animation: 0.5s 0.15s linear both entra; }
 ::view-transition-group(foto) { animation-duration: 0.85s; animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1); z-index: 5; }
 ::view-transition-old(foto), ::view-transition-new(foto) { height: 100%; width: 100%; object-fit: cover; object-position: top; border-radius: var(--radio); }
-@keyframes quieta { to { opacity: 1; } }
-@keyframes circulo { from { clip-path: circle(0 at var(--px, 50%) var(--py, 50%)); } to { clip-path: circle(150vmax at var(--px, 50%) var(--py, 50%)); } }
+@keyframes llega { from { opacity: 0; transform: translateY(14px); } }
 @keyframes sale { to { opacity: 0; } }
 @keyframes entra { from { opacity: 0; } }
 

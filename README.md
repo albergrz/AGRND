@@ -1,6 +1,6 @@
 # AGRND
 
-La web de la marca y su portafolio. AGRND se lee como «agranda», y esa es la idea: al bajar, todo crece. La palabra del titular agranda su hueco, cada trabajo crece al llegar y el nombre crece letra a letra. Blanco y verdes claros.
+La web de la marca y su portafolio. AGRND se lee como «agranda», y esa idea se queda en el logotipo, que crece letra a letra. Lo demás es sobrio: blanco, tinta oscura y esquinas casi rectas. El verde claro solo subraya, marca y señala; si se usa de fondo, la web pierde seriedad. Los movimientos son cortos y sin rebote.
 
 El diseño anterior, el de los pájaros, sigue guardado: `git checkout v1-bandada` lo enseña y `git checkout diseno-nuevo` vuelve a este.
 
@@ -16,7 +16,9 @@ npm run check    # comprueba tipos
 
 ## Lo primero que se ve
 
-La primera pantalla dice de un vistazo qué haces: «Te hago [una web | un software | una IA] para tu negocio.» La palabra va cambiando y se levanta la tarjeta que le toca; cada tarjeta lleva a su servicio. «Escríbeme» baja al formulario y «Ver mi trabajo» abre `/trabajos`. Las frases están en `inicio`, en `src/ajustes.ts`. Las imágenes de la tarjeta de webs son las de los trabajos de `enPortada`, y la de software, la del primer programa.
+La primera pantalla dice de un vistazo qué haces: «Webs, software e IA para tu negocio.» El subrayado pasa de una palabra a otra y se marca la tarjeta que le toca; cada tarjeta lleva a su servicio. «Contactar» baja al formulario y «Ver trabajos» abre `/trabajos`. Las frases están en `inicio`, en `src/ajustes.ts`. Las imágenes de la tarjeta de webs son las de los trabajos de `enPortada`, y la de software, la del primer programa.
+
+La tarjeta de IA lleva una demostración que se puede tocar: el visitante elige una pregunta y ve la respuesta y los pasos que da la IA. Las preguntas y las respuestas están escritas en `inicio.demo`, en `src/ajustes.ts`: no llama a ninguna IA, no cuesta nada y pone «Demostración» para no engañar a nadie. Para enseñar otro tipo de negocio basta con cambiar esos textos.
 
 La portada tiene lo justo, y su orden está en `src/pages/index.astro`: qué hago, servicios, trabajos destacados y contacto.
 
@@ -67,7 +69,7 @@ tipo: Café de especialidad
 frase: Una montaña que se baja con el ratón.
 fecha: 2026-12           # año y mes
 enlace: /webs/cota/      # o la dirección publicada
-color: '#174a37'         # el fondo sobre el que se enseña
+color: '#174a37'         # el matiz del fondo sobre el que se enseña
 encuadre: 50             # opcional: qué altura de la captura se ve en la tarjeta del principio (0 arriba, 100 abajo)
 nota: Marca inventada    # opcional
 ---
@@ -116,14 +118,14 @@ Para que aparezca el botón «Probarlo», añade a la ficha la dirección donde 
 ## Dónde se cambia cada cosa
 
 - `src/ajustes.ts`: el nombre, el titular, la presentación y tu contacto. El logotipo se dibuja solo con cualquier nombre. El contacto vacío no aparece en la web publicada; en `npm run dev` sale un aviso para que no se te olvide.
-- `src/components/Pie.astro`: el formulario de contacto. Lo que se elige (los mismos servicios de la portada) es el asunto del correo que te llega. «Contesto en menos de un día» se cambia en `src/ajustes.ts`.
+- `src/components/Pie.astro`: el formulario de contacto. Lo que se elige (los mismos servicios de la portada) es el asunto del correo que te llega. «Respuesta en menos de 24 horas» se cambia en `src/ajustes.ts`.
 - `api/pide.js`: recibe los dos formularios (contacto y «Avísame») en Vercel y te los manda a info@agrndstudio.com con Resend. Necesita la variable `RESEND_LLAVE` en Vercel. `npm run prueba` lo comprueba sin mandar ningún correo de verdad.
-- `src/styles/global.css`: los colores (arriba del todo), la letra y los márgenes. Las manchas del principio y del final usan los mismos colores.
-- `src/scripts/secciones.ts`: el movimiento de cada sección. `lupa.ts` hace crecer las letras bajo el ratón y `manchas.ts` dibuja el fondo del principio (solo en ordenador) y el del cierre.
+- `src/styles/global.css`: los colores (arriba del todo), la letra y los márgenes.
+- `src/scripts/secciones.ts`: el movimiento de cada sección. `lupa.ts` hace crecer las letras bajo el ratón en el logotipo. `manchas.ts` dibujaba los fondos verdes en movimiento y ahora no se usa.
 
 ## Accesibilidad
 
-Con «reducir movimiento» activado en el sistema no hay tramos fijos ni scroll suave: todo se ve en su tamaño final. Si el navegador no tiene WebGL, los fondos son un degradado.
+Con «reducir movimiento» activado en el sistema no hay tramos fijos ni scroll suave: todo se ve en su tamaño final.
 
 ## Publicar
 
