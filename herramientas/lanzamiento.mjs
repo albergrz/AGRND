@@ -11,5 +11,7 @@ if (!/^[a-z0-9-]+$/.test(slug ?? '') || !video || !portada) { console.log('Uso: 
 for (const f of [video, portada]) if (!existsSync(f)) { console.log(`No encuentro ${f}`); process.exit(1); }
 const v = path.join(raiz, 'public/videos', `${slug}-teaser.mp4`), foto = path.join(raiz, 'src/capturas', slug, 'teaser-1.jpg');
 mkdirSync(path.dirname(foto), { recursive: true }); await sharp(portada).resize(1080, 1920, { fit: 'cover' }).jpeg({ quality: 90 }).toFile(foto);
-await new Promise((ok, mal) => spawn(ffmpeg, ['-y', '-loglevel', 'error', '-i', video, '-vf', 'scale=810:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', v], { stdio: ['ignore', 'inherit', 'inherit'] }).on('close', (c) => (c ? mal(new Error(`ffmpeg terminó con el error ${c}`)) : ok())));
-for (const f of [v, foto]) console.log(path.relative(raiz, f), `${(statSync(f).size / 1e6).toFixed(1)} MB`);
+// El del móvil es más pequeño, para que gaste menos datos.
+const m = v.replace(/\.mp4$/, '-movil.mp4');
+for (const [salida, escala, crf] of [[v, 'scale=810:-2', '27'], [m, 'scale=720:-2,fps=30', '29']]) await new Promise((ok, mal) => spawn(ffmpeg, ['-y', '-loglevel', 'error', '-i', video, '-vf', escala, '-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', salida], { stdio: ['ignore', 'inherit', 'inherit'] }).on('close', (c) => (c ? mal(new Error(`ffmpeg terminó con el error ${c}`)) : ok())));
+for (const f of [v, m, foto]) console.log(path.relative(raiz, f), `${(statSync(f).size / 1e6).toFixed(1)} MB`);

@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Aparato from './Aparato.astro';
 import Boton from './Boton.astro';
-import { demo, vistas } from '../lib';
+import { demo, ligero, vistas } from '../lib';
 
 interface Props { programas: CollectionEntry<'programas'>[] }
 const lista = Astro.props.programas.map((p) => ({ ...p, ...vistas(p), corto: demo(p.id), web: p.data.vive === 'navegador' }));
@@ -25,7 +25,7 @@ const lista = Astro.props.programas.map((p) => ({ ...p, ...vistas(p), corto: dem
       </div>
       <div class="aparatos">
         <Aparato programa={id} vista={grande} tam="(max-width: 767px) 92vw, 54vw" alt={web ? `${data.nombre} abierto dentro del correo` : `${data.nombre} en una tableta`} data-grande data-foto>
-          {corto && <video muted loop playsinline preload="none" data-src={corto} aria-hidden="true" tabindex="-1"></video>}
+          {corto && <video muted loop playsinline preload="none" data-src={corto} data-movil={ligero(corto)} aria-hidden="true" tabindex="-1"></video>}
         </Aparato>
         {(!corto || web) && <Aparato programa={id} vista={alta} n={web ? 2 : 1} tam="(max-width: 767px) 62vw, 18vw" alt={web ? `El panel de ${data.nombre}, de cerca` : `${data.nombre} en el móvil`} data-alta />}
       </div>

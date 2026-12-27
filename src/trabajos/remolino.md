@@ -4,6 +4,8 @@ orden: 4
 tipo: Peluquería
 frase: Las líneas finas de la página son pelos. Se peinan con el ratón y siempre vuelven a su sitio.
 fecha: 2026-12
+color: '#d8cdbf'
+encuadre: 82
 enlace: /webs/remolino/
 nota: Marca inventada
 ---

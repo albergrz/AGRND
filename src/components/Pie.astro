@@ -1,5 +1,5 @@
 ---
-import { contacto, marca } from '../ajustes';
+import { contacto, marca, servicios } from '../ajustes';
 import Boton from './Boton.astro';
 import Crecida from './Crecida.astro';
 
@@ -10,7 +10,7 @@ const vias = [
 /** En la página de un programa se pregunta por él; en las demás, por lo que tengas en la cabeza. */
 interface Props { programa?: string; cierre?: { titular: string; pregunta: string } }
 const { programa, cierre } = Astro.props;
-const opciones = [...(programa ? [programa] : []), 'Una web', 'Un programa', 'Un bot'].map((t) => ({ t, asunto: `Quiero ${t === programa ? t : t.toLowerCase()}` }));
+const opciones = [...(programa ? [{ t: programa, asunto: `Quiero ${programa}` }] : []), ...servicios.lista.map((s) => ({ t: s.nombre, asunto: s.opcion }))];
 const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
 ---
 <footer id="contacto">
@@ -44,7 +44,7 @@ const dev = import.meta.env.DEV, escribir = !!contacto.correo || dev;
   <p-firma data-lupa="0.16"><Crecida texto={marca.nombre} desde={0.36} /></p-firma>
   <div class="barra">
     <p class="firma"><span>{marca.nombre} {new Date().getFullYear()}</span>{contacto.lugar && <span class="lugar"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 18.2S3.8 12.500 3.8 7.900a6.200 6.200 0 0 1 12.400 0C16.200 12.500 10 18.200 10 18.200Z" fill="var(--verde)" /><circle cx="10" cy="7.900" r="1.900" fill="var(--blanco)" /></svg>{contacto.lugar}</span>}</p>
-    <nav aria-label="Pie"><a href="/#trabajos">Trabajos</a><a href="/#programas">Programas</a><a href="/#que-hago" class="ancho">Qué hago</a><a href="#contenido" class="arriba">Volver arriba</a></nav>
+    <nav aria-label="Pie"><a href="/trabajos">Trabajos</a><a href="/#servicios">Servicios</a><a href="#contenido" class="arriba">Volver arriba</a></nav>
   </div>
 </footer>
 <style>

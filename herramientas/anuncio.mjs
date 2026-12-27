@@ -38,10 +38,11 @@ const foto = ['-frames:v', '1', '-q:v', '4'];
 if (video) {
   await lanza('-i', video, ...conSonido, salida('.mp4'));
   await lanza('-i', video, '-vf', 'scale=1100:-2,fps=30', ...imagen, '-crf', '29', '-an', salida('-corto.mp4'));
+  await lanza('-i', video, '-vf', 'scale=760:-2,fps=30', ...imagen, '-crf', '31', '-an', salida('-corto-movil.mp4'));
   await lanza('-ss', portada, '-i', video, ...foto, salida('.jpg'));
 }
 if (vertical) {
   await lanza('-i', vertical, ...conSonido, salida('-vertical.mp4'));
   await lanza('-ss', portada, '-i', vertical, ...foto, salida('-vertical.jpg'));
 }
-for (const s of ['.mp4', '-corto.mp4', '.jpg', '-vertical.mp4', '-vertical.jpg']) if (existsSync(salida(s))) console.log(path.relative(raiz, salida(s)), `${(statSync(salida(s)).size / 1e6).toFixed(1)} MB`);
+for (const s of ['.mp4', '-corto.mp4', '-corto-movil.mp4', '.jpg', '-vertical.mp4', '-vertical.jpg']) if (existsSync(salida(s))) console.log(path.relative(raiz, salida(s)), `${(statSync(salida(s)).size / 1e6).toFixed(1)} MB`);

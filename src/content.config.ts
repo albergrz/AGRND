@@ -13,8 +13,10 @@ const trabajos = defineCollection({
     /** Año y mes, por ejemplo 2026-12. */
     fecha: z.string().regex(/^\d{4}-\d{2}$/),
     enlace: z.string(),
-    /** true: ocupa toda la pantalla al bajar. false: va a la rejilla de «Más trabajos». */
-    destacado: z.boolean().default(true),
+    /** El color del fondo sobre el que se enseña. */
+    color: z.string().regex(/^#[0-9a-f]{6}$/i).default('#dff7c2'),
+    /** Qué altura de la captura se ve en la tarjeta del principio, que es muy baja: 0 arriba, 100 abajo. */
+    encuadre: z.number().min(0).max(100).default(50),
     /** Aclaración corta, por ejemplo «Marca inventada». */
     nota: z.string().optional(),
   }),

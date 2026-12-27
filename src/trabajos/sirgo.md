@@ -1,9 +1,10 @@
 ---
 nombre: Sirgo
-orden: 3
+orden: 6
 tipo: Ropa y accesorios de seda
 frase: Una tela que se retuerce hasta ser cordón y un pañuelo que se pliega solo.
 fecha: 2026-12
+color: '#6d0f18'
 enlace: /webs/sirgo/
 nota: Marca inventada
 ---

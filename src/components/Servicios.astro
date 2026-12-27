@@ -1,0 +1,46 @@
+---
+/** Todo lo que se puede pedir, escrito. Cada fila lleva al formulario con lo suyo ya marcado. */
+import Flecha from './Flecha.astro';
+import { servicios } from '../ajustes';
+---
+<p-servicios id="servicios">
+  <div class="cabeza"><h2 class="titulo t2" data-sube>{servicios.titular[0]}<br />{servicios.titular[1]}</h2><p class="t3" data-sube>{servicios.entrada}</p></div>
+  <ol>
+    {servicios.lista.map((s, i) => (
+      <li id={`hago-${s.id}`}>
+        <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <div class="que"><h3 class="titulo">{s.nombre}</h3><p>{s.frase}</p></div>
+        <ul aria-label={`Qué puede ser: ${s.nombre.toLowerCase()}`}>{s.cosas.map((c) => <li>{c}</li>)}</ul>
+        <a href="#contacto" data-opcion={s.opcion} aria-label={s.opcion}><i><Flecha giro={-45} /><Flecha giro={-45} /></i></a>
+      </li>
+    ))}
+  </ol>
+</p-servicios>
+<style>
+  p-servicios { display: block; scroll-margin-top: 5.5rem; }
+  .cabeza { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1.2rem 4rem; padding: 0 var(--sangria) clamp(2.4rem, 7svh, 4.6rem); } .cabeza .t3 { max-width: 13.5em; font-weight: 480; font-stretch: 108%; line-height: 1.3; }
+
+  ol { padding-inline: var(--margen); }
+  ol > li { --l: 1; position: relative; display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) minmax(0, 0.92fr) auto; align-items: center; gap: 1rem clamp(1.2rem, 3vw, 3.4rem); padding: clamp(1.9rem, 5.4svh, 3.2rem) calc(var(--sangria) - var(--margen)); scroll-margin-top: 6rem; }
+  /* La raya de cada fila, que crece de lado a lado al llegar. */
+  ol > li::before, ol > li:last-child::after { content: ''; position: absolute; inset: 0 calc(var(--sangria) - var(--margen)) auto; height: 2px; border-radius: 2px; background: var(--linea); transform: scaleX(var(--l)); transform-origin: 0 50%; } ol > li:last-child::after { inset-block: auto 0; }
+  .n { color: var(--suave); font-weight: 560; font-variant-numeric: tabular-nums; }
+  h3 { font-size: clamp(2.4rem, 0.9rem + 3.35vw, 4.9rem); transform-origin: 0 60%; transition: transform 0.7s var(--crece); } .que p { margin-top: 0.7rem; color: var(--suave); font-size: 1.05rem; transition: color 0.4s; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.45rem; } ul li { padding: 0.36em 0.95em 0.44em; border-radius: 0.85rem; background: var(--brote); font-weight: 520; font-size: 0.98rem; line-height: 1.3; transition: background-color 0.4s; }
+  a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radio); } a:focus-visible { outline: none; } a:focus-visible::after { outline: 3px solid var(--tinta); outline-offset: -3px; }
+  i { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; overflow: hidden; border-radius: 1.05rem; background: var(--verde); transition: width 0.55s var(--crece), border-radius 0.55s var(--llega), background-color 0.4s, color 0.4s; } i :global(svg) { grid-area: 1 / 1; transition: translate 0.55s var(--llega); } i :global(svg:last-child) { translate: -3.4rem 3.4rem; }
+
+  @media (hover: hover) {
+    /* El verde crece desde el centro de la fila. */
+    .n, .que, ul, i { position: relative; z-index: 1; } a::after { z-index: 2; }
+    ol > li { isolation: isolate; } a { display: grid; justify-items: end; width: 5rem; } ol > li:is(:hover, :focus-within)::before, ol > li:is(:hover, :focus-within) + li::before { opacity: 0; }
+    a::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: var(--radio); background: var(--lima); transform: scaleY(0.6); opacity: 0; transition: transform 0.6s var(--crece), opacity 0.25s; }
+    ol > li:is(:hover, :focus-within) { a::before { transform: none; opacity: 1; } h3 { transform: scale(1.06); } .que p { color: var(--tinta); } ul li { background: var(--blanco); } i { width: 5rem; border-radius: 1.7rem; background: var(--tinta); color: var(--verde); } i :global(svg:first-child) { translate: 3.4rem -3.4rem; } i :global(svg:last-child) { translate: 0 0; } }
+  }
+  @media (max-width: 1023px) { .cabeza { grid-template-columns: 1fr; } .cabeza .t3 { max-width: none; } ol > li { grid-template-columns: 3rem minmax(0, 1fr) auto; } ol > li > ul { grid-area: 2 / 2 / 3 / 4; } }
+  @media (max-width: 767px) {
+    .cabeza { grid-template-columns: 1fr; padding-bottom: 2rem; }
+    ol > li { grid-template-columns: minmax(0, 1fr) auto; padding-block: 1.7rem 1.9rem; gap: 1.1rem; } .n { display: none; } ol > li > ul { grid-area: 2 / 1 / 3 / 3; }
+    h3 { font-size: 10.6vw; } .que p { margin-top: 0.4rem; font-size: 1rem; } ul { gap: 0.35rem; } ul li { padding-inline: 0.8em; font-size: 0.9rem; }
+  }
+</style>

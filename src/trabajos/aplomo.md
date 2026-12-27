@@ -1,9 +1,10 @@
 ---
 nombre: Aplomo
-orden: 5
+orden: 7
 tipo: Reformas
 frase: Una plomada cruza la misma habitación, desde la ruina hasta el día de las llaves.
 fecha: 2026-12
+color: '#2746a6'
 enlace: /webs/aplomo/
 nota: Marca inventada
 ---

@@ -25,6 +25,14 @@ const hay = (f: string) => existsSync(`public${f}`);
 /** El programa funcionando, sin sonido, para la pantalla grande. El de una extensión se graba con: npm run extension */
 export const demo = (programa: string) => [`/videos/${programa}-demo.mp4`, `/videos/${programa}-anuncio-corto.mp4`].find(hay);
 
+/** Un trabajo listo para enseñarse en la rejilla: una web o un programa. */
+export interface Obra { clase: 'web' | 'programa'; href: string; nombre: string; tipo: string; color: string; grande: ImageMetadata; alta: ImageMetadata; video?: string }
+export const obraWeb = (t: CollectionEntry<'trabajos'>): Obra => ({ clase: 'web', href: `/trabajos/${t.id}`, nombre: t.data.nombre, tipo: t.data.tipo, color: t.data.color, grande: captura(t.id, 'escritorio', 1), alta: captura(t.id, 'movil', 1), video: `/videos/${t.id}-escritorio.mp4` });
+export const obraPrograma = (p: CollectionEntry<'programas'>): Obra => ({ clase: 'programa', href: `/programas/${p.id}`, nombre: p.data.nombre, tipo: p.data.para, color: p.data.color, grande: captura(p.id, vistas(p).grande, 1), alta: captura(p.id, vistas(p).alta, 1), video: demo(p.id) });
+
+/** El mismo vídeo, más ligero, si está hecho. Se usa en los móviles. */
+export const ligero = (video?: string) => { const l = video?.replace(/\.mp4$/, '-movil.mp4'); return l && hay(l) ? l : undefined; };
+
 /** El anuncio de un programa, si ya está hecho. Se prepara con: npm run anuncio -- <nombre> <vídeo> [vídeo vertical] */
 export function anuncio(programa: string) {
   const ruta = `/videos/${programa}-anuncio`;

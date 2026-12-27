@@ -1,9 +1,10 @@
 ---
 nombre: Cota
-orden: 2
+orden: 5
 tipo: Café de especialidad
 frase: Una montaña que se baja con el ratón, de los 2.100 metros al nivel del mar.
 fecha: 2026-12
+color: '#174a37'
 enlace: /webs/cota/
 nota: Marca inventada
 ---

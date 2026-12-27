@@ -61,3 +61,11 @@ export function manchas(lienzo: HTMLCanvasElement, zona: HTMLElement, quieto: bo
   if (!quieto) { gsap.ticker.add(paso); zona.addEventListener('pointermove', mueve); zona.addEventListener('pointerleave', sale); }
   return () => { gsap.ticker.remove(paso); tam.disconnect(); ver.disconnect(); zona.removeEventListener('pointermove', mueve); zona.removeEventListener('pointerleave', sale); };
 }
+
+/** Lo mismo, pero no prepara nada hasta que la zona está cerca: el dibujo cuesta y al entrar no hace falta. */
+export function manchasAlLlegar(lienzo: HTMLCanvasElement, zona: HTMLElement, quieto: boolean) {
+  let quitar: (() => void) | undefined;
+  const cerca = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; cerca.disconnect(); quitar = manchas(lienzo, zona, quieto); }, { rootMargin: '700px 0px' });
+  cerca.observe(zona);
+  return () => { cerca.disconnect(); quitar?.(); };
+}

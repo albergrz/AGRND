@@ -49,6 +49,15 @@ function apuntar(e: MouseEvent) {
 }
 
 export function iniciarNavegacion() {
+  // Con el formulario delante sobra el botón que lleva a él.
+  let cerca: IntersectionObserver | undefined;
+  document.addEventListener('astro:page-load', () => {
+    cerca?.disconnect();
+    const c = document.getElementById('contacto');
+    if (!c) return;
+    cerca = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('en-contacto', e.isIntersecting), { rootMargin: '0px 0px -45% 0px' });
+    cerca.observe(c);
+  });
   document.addEventListener('astro:page-load', () => { anterior = window.scrollY; requestAnimationFrame(() => ScrollTrigger.refresh()); });
   document.addEventListener('astro:before-preparation', () => lenis.stop());
   // Astro cambia los atributos de <html> con cada página: hay que llevarse las clases.

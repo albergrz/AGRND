@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Obras from '../../components/Obras.astro';
+import Pie from '../../components/Pie.astro';
+import { marca } from '../../ajustes';
+import { obraPrograma, obraWeb, programas, trabajos } from '../../lib';
+
+const webs = (await trabajos()).map(obraWeb), hechos = (await programas()).map(obraPrograma);
+const obras = [...webs, ...hechos];
+const filtros = [{ v: '', t: 'Todo', n: obras.length }, { v: 'web', t: 'Webs', n: webs.length }, { v: 'programa', t: 'Software', n: hechos.length }].filter((f) => f.n);
+---
+<Base titulo={`Trabajos. ${marca.nombre}`} descripcion="Las webs y el software que he hecho. Se abren y se usan de verdad.">
+  <p-todo>
+    <header>
+      <h1 class="titulo" data-sube>Trabajos<sup aria-label={`, ${obras.length} en total`}>{obras.length}</sup></h1>
+      <p class="t3" data-sube>Ábrelos: funcionan de verdad, no son dibujos.</p>
+    </header>
+    {filtros.length > 2 && <div class="filtros" role="group" aria-label="Enseñar" data-sube>{filtros.map((f, i) => <button type="button" data-filtro={f.v} aria-pressed={i ? 'false' : 'true'}>{f.t}<small>{f.n}</small></button>)}</div>}
+    <Obras obras={obras} primera />
+  </p-todo>
+  <div class="aire"></div>
+  <Pie />
+</Base>
+<style>
+  p-todo { display: block; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1.4rem 4rem; padding: clamp(7rem, 20svh, 12rem) var(--sangria) clamp(2rem, 5svh, 3.4rem); }
+  h1 { font-size: min(11vw, 26svh); letter-spacing: -0.05em; line-height: 0.95; margin-left: -0.04em; } sup { font-size: 0.24em; letter-spacing: 0; vertical-align: top; position: relative; top: 0.35em; margin-left: 0.4em; font-stretch: 100%; color: var(--suave); }
+  header p { max-width: 17em; font-weight: 480; font-stretch: 108%; line-height: 1.3; padding-bottom: 0.7rem; }
+  .filtros { width: max-content; margin: 0 0 clamp(1.6rem, 4svh, 3rem) var(--sangria); display: flex; gap: 0.2rem; padding: 0.35rem; border-radius: 1.35rem; background: var(--brote); }
+  button { min-height: 2.75rem; padding: 0.2rem 1.1rem 0.3rem; border-radius: 1rem; font-weight: 560; transition: background-color 0.35s, color 0.35s; } small { margin-left: 0.5em; font-size: 0.82em; color: var(--suave); } button[aria-pressed=true] { background: var(--tinta); color: var(--blanco); } button[aria-pressed=true] small { color: var(--verde); }
+  .aire { height: clamp(6rem, 20svh, 13rem); }
+  @media (max-width: 767px) { header { grid-template-columns: 1fr; padding-top: 7rem; } h1 { font-size: 17vw; } .filtros { margin-left: var(--margen); } }
+</style>

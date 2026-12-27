@@ -139,7 +139,7 @@ async function grabar(url, nombre, vista) {
     const total = segundos * FPS, foto = { type: 'jpeg', quality: 92, optimizeForSpeed: true };
     const salida = path.join(videos, `${slug}-${nombre}.mp4`);
     const ancho = vista.isMobile ? 540 : 1280;
-    const f = spawn(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', `scale=${ancho}:-2:flags=lanczos`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', salida]);
+    const f = spawn(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', `scale=${ancho}:-2:flags=lanczos`, '-c:v', 'libx264', '-preset', 'slow', '-crf', vista.isMobile ? '32' : '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', salida]);
     f.stderr.on('data', (d) => process.stderr.write(d));
     const cerrado = new Promise((ok, mal) => f.on('close', (c) => (c ? mal(new Error(`ffmpeg: ${c}`)) : ok())));
 
@@ -176,7 +176,7 @@ tipo: Escribe aquí qué es
 frase: Una frase que lo cuente.
 fecha: ${new Date().toISOString().slice(0, 7)}
 enlace: ${enlace ? origen : `/webs/${slug}/`}
-destacado: true
+color: '#dff7c2'
 ---
 
 Cuenta aquí la idea en dos o tres párrafos.

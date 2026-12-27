@@ -18,7 +18,7 @@ const { trabajo } = Astro.props;
       <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <g data-trazo><path pathLength="1" d="M44 47h112a8 8 0 0 1 8 8v90a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8V55a8 8 0 0 1 8-8Z" /><path pathLength="1" d="M36 63h128" /><path pathLength="1" d="M44 55h1M51 55h1M58 55h1" /><path pathLength="1" d="M48 80h44" stroke-width="7" /><path pathLength="1" d="M48 94h31" stroke-width="7" /><path pathLength="1" d="M48 110h38M48 117h30" /><path pathLength="1" d="M52 130h20a4 4 0 0 1 0 9H52a4 4 0 0 1 0-9Z" /><path pathLength="1" d="M106 78h44v62h-44ZM106 128l14-17 10 11 7-8 13 14" /><path pathLength="1" d="M119 92a4 4 0 1 0 .1 0Z" /></g>
       </svg></div></li>
-    <li><div class="bola tres" data-bola><Picture src={captura(trabajo, 'escritorio', 1)} formats={['avif', 'webp']} widths={[900]} alt="" loading="lazy" /><video muted loop playsinline preload="none" data-src={`/videos/${trabajo}-escritorio.mp4`} aria-hidden="true" tabindex="-1"></video></div></li>
+    <li><div class="bola tres" data-bola><Picture src={captura(trabajo, 'escritorio', 1)} formats={['avif', 'webp']} widths={[900]} alt="" loading="lazy" /><video muted loop playsinline preload="none" data-src={`/videos/${trabajo}-escritorio.mp4`} data-movil={`/videos/${trabajo}-movil.mp4`} aria-hidden="true" tabindex="-1"></video></div></li>
   </ol>
   <ol class="textos">{pasos.map((p) => <li data-sube><h3 class="t3">{p.t}</h3><p class="suave">{p.d}</p></li>)}</ol>
 </p-proceso>

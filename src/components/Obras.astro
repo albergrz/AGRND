@@ -1,0 +1,52 @@
+---
+/** Los trabajos, sin adornos: una imagen grande, el nombre y para quién es. Toda la ficha es el enlace. */
+import { Picture } from 'astro:assets';
+import type { Obra } from '../lib';
+
+interface Props { obras: Obra[]; /** Desparejadas, como cuadros en una pared. Sin esto, dos columnas iguales. */ pared?: boolean; /** Si es lo primero de su página */ primera?: boolean }
+const { obras, pared = false, primera = false } = Astro.props;
+const tam = pared ? '(max-width: 767px) 74vw, 44vw' : '(max-width: 767px) 74vw, 36vw';
+---
+<p-obras>
+  <ul class:list={{ pared }}>
+    {obras.map((o, i) => (
+      <li data-ficha data-clase={o.clase}>
+        <a href={o.href}>
+          <div class="escena" style={`--c:${o.color}`}>
+            <div class="grande" data-foto>
+              <Picture src={o.grande} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes={tam} alt="" loading={primera && i < 2 ? 'eager' : 'lazy'} />
+              {o.video && <video muted loop playsinline preload="none" data-src={o.video} aria-hidden="true" tabindex="-1"></video>}
+            </div>
+            <div class="alta"><Picture src={o.alta} formats={['avif', 'webp']} widths={[160, 320]} sizes="(max-width: 767px) 20vw, 11vw" alt="" loading="lazy" /></div>
+          </div>
+          <div class="pie"><h3 class="titulo">{o.nombre}</h3><p>{o.tipo}</p></div>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <span class="ver" aria-hidden="true"><i>Ver</i></span>
+</p-obras>
+<style>
+  p-obras { display: block; position: relative; }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 6.5rem) clamp(1.4rem, 3vw, 3.4rem); padding-inline: var(--sangria); }
+  li[hidden] { display: none; } a { display: block; border-radius: var(--radio); }
+  .escena { position: relative; aspect-ratio: 1.4; border-radius: var(--radio); overflow: hidden; background: radial-gradient(90% 90% at 22% 0%, rgb(255 255 255 / 0.22), transparent 70%), var(--c); will-change: transform; }
+  .grande, .alta { position: absolute; overflow: hidden; box-shadow: 0 2.4cqw 5cqw -1.6cqw rgb(10 20 14 / 0.42); transition: transform 0.9s var(--llega); } .escena { container-type: inline-size; }
+  .grande { left: 8%; top: 13%; width: 76%; aspect-ratio: 1.6; border-radius: 2.2cqw; transform-origin: 30% 60%; }
+  .alta { right: 6.5%; bottom: 8%; width: 18.5%; aspect-ratio: 0.476; border-radius: 3.2cqw; border: solid #0b0f0c; border-width: 0.7cqw; background: #0b0f0c; } .alta :global(img) { border-radius: 2.4cqw; }
+  .escena :global(picture) { display: block; height: 100%; } .escena :global(img), video { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s; } video:global(.viva) { opacity: 1; }
+  .pie { display: flex; align-items: baseline; justify-content: space-between; gap: 0.2rem 1.4rem; padding: 1.1rem 0.3rem 0; } h3 { font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.7rem); } .pie p { color: var(--suave); text-align: right; }
+
+  /* El rótulo que acompaña al ratón. */
+  .ver { position: fixed; z-index: 7; left: -2.4rem; top: -2.4rem; width: 4.8rem; height: 4.8rem; pointer-events: none; } .ver i { display: grid; place-items: center; height: 100%; border-radius: 50%; background: var(--verde); font-style: normal; font-weight: 600; font-size: 1.1rem; transform: scale(0); transition: transform 0.5s var(--crece); } .ver:global(.fuera) i { transform: scale(1); }
+
+  @media (hover: hover) { a:hover .grande, a:focus-visible .grande { transform: scale(1.045); } a:hover .alta, a:focus-visible .alta { transform: translateY(-6%); } }
+  @media (hover: none) { .ver { display: none; } }
+  @media (min-width: 768px) {
+    .pared { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(0.7rem, 1.6vw, 1.8rem); padding-inline: var(--margen); align-items: start; }
+    .pared li:nth-child(4n + 1) { grid-column: 1 / 6; margin-top: 11vw; } .pared li:nth-child(4n + 2) { grid-column: 7 / 13; }
+    .pared li:nth-child(4n + 3) { grid-column: 1 / 8; } .pared li:nth-child(4n) { grid-column: 9 / 13; margin-top: 11vw; }
+  }
+  @media (max-width: 767px) { ul { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; padding-inline: var(--margen); } .pie { padding: 0.9rem 0.5rem 0; } h3 { font-size: 1.85rem; } }
+</style>

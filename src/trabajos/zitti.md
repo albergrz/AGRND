@@ -1,9 +1,10 @@
 ---
 nombre: Zitti
-orden: 6
+orden: 8
 tipo: Restaurante italiano
 frase: Cuando llega el plato, se calla toda la mesa. Aquí hay un botón que hace lo mismo con la web.
 fecha: 2026-12
+color: '#f8bcc0'
 enlace: /webs/zitti/
 nota: Marca inventada
 ---

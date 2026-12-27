@@ -1,7 +1,7 @@
 /** El movimiento de cada sección. Todas heredan de Pieza, que limpia al salir. La regla: al bajar, las cosas crecen. */
-import { gsap, lenis, limitar, ScrollTrigger, suave, tramo } from './nucleo';
+import { gsap, lenis, ScrollTrigger, suave, tramo } from './nucleo';
 import { definir, Pieza, type Condiciones } from './pieza';
-import { manchas } from './manchas';
+import { manchas, manchasAlLlegar } from './manchas';
 
 const mezcla = (a: number, b: number, t: number) => a + (b - a) * t;
 const ELASTICO = 'elastic.out(1, 0.62)';
@@ -46,11 +46,11 @@ async function mandar(form: HTMLFormElement, datos: Record<string, string>) {
 
 /** Lo próximo que lanza el estudio: el teaser en marcha y el hueco para dejar el correo. */
 class Lanzamiento extends Pieza {
-  montar({ quieto }: Condiciones) {
+  montar({ movil, quieto }: Condiciones) {
     const v = this.$<HTMLVideoElement>('video'), pausa = this.$('[data-pausa]'), sonido = this.$('[data-sonido]'), form = this.querySelector<HTMLFormElement>('form'), alSalir: (() => void)[] = [];
     const oye = (e: EventTarget, que: string, f: (e: Event) => void) => { e.addEventListener(que, f); alSalir.push(() => e.removeEventListener(que, f)); };
     let parado = quieto, viendo = false;
-    const andar = () => { cargar(v, false); v.play().catch(() => {}); };
+    const andar = () => { cargar(v, movil); v.play().catch(() => {}); };
     const pintar = () => {
       this.classList.toggle('andando', !v.paused); this.classList.toggle('suena', !v.muted);
       pausa.setAttribute('aria-label', v.paused ? 'Ver el vídeo' : 'Parar el vídeo'); sonido.setAttribute('aria-pressed', String(!v.muted)); sonido.querySelector('span')!.textContent = v.muted ? 'Con sonido' : 'Sin sonido';
@@ -59,7 +59,7 @@ class Lanzamiento extends Pieza {
     const alternar = () => { parado = !v.paused; if (parado) v.pause(); else andar(); };
     oye(pausa, 'click', alternar); oye(v, 'click', alternar);
     // Con sonido se ve desde el principio.
-    oye(sonido, 'click', () => { v.muted = !v.muted; if (!v.muted) { cargar(v, false); v.currentTime = 0; parado = false; andar(); } });
+    oye(sonido, 'click', () => { v.muted = !v.muted; if (!v.muted) { cargar(v, movil); v.currentTime = 0; parado = false; andar(); } });
     alSalir.push(alVer(v, (d) => { viendo = d; if (!viendo) v.pause(); else if (!parado) andar(); }), () => { v.pause(); v.muted = true; pintar(); });
 
     if (form) {
@@ -92,11 +92,69 @@ class Lanzamiento extends Pieza {
     if (!quieto) {
       const letras = this.$$('.l'), linea = this.$('.letras');
       gsap.set(linea, { opacity: 1 });
-      gsap.fromTo(letras, { scale: 0 }, { scale: 1, duration: 1.4, ease: ELASTICO, stagger: 0.06, delay: 0.1, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete linea.dataset.ocupada; } });
-      gsap.to(this.$('.cine'), { scale: 1, duration: 1.4, ease: ELASTICO, delay: 0.05 });
-      gsap.fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, delay: 0.3 });
+      gsap.timeline({ scrollTrigger: { trigger: this, start: 'top 68%' } })
+        .fromTo(this.$('.cine'), { scale: 0.82 }, { scale: 1, duration: 1.4, ease: ELASTICO }, 0)
+        .fromTo(letras, { scale: 0 }, { scale: 1, duration: 1.4, ease: ELASTICO, stagger: 0.06, onComplete: () => { gsap.set(letras, { clearProps: 'transform' }); delete linea.dataset.ocupada; } }, 0.05)
+        .fromTo(this.$$('[data-entra]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.2);
     }
     return () => { alSalir.forEach((f) => f()); this.$('.letras').dataset.ocupada = '1'; };
+  }
+}
+
+/** Lo primero que se ve. La palabra cambia, su hueco crece o encoge con ella y se levanta la tarjeta que le toca. */
+class Inicio extends Pieza {
+  montar({ movil, quieto }: Condiciones) {
+    // El fondo en movimiento, solo en ordenador y cuando la página ya ha cargado: preparar el dibujo antes la frena.
+    const lienzo = this.$<HTMLCanvasElement>('canvas');
+    let quitarFondo: (() => void) | undefined, espera = 0;
+    const pintar = () => { quitarFondo = manchas(lienzo, this, quieto); lienzo.classList.add('ya'); };
+    const luego = () => { espera = window.setTimeout(pintar, 400); };
+    if (!movil) { if (document.readyState === 'complete') luego(); else window.addEventListener('load', luego, { once: true }); }
+    const quitar = () => { clearTimeout(espera); window.removeEventListener('load', luego); quitarFondo?.(); lienzo.classList.remove('ya'); };
+    if (quieto) return quitar;
+    const giro = this.$('.giro'), palabras = this.$$('.palabra'), fichas = this.$$('li'), fotos = this.$$('.foto'), globos = this.$$('.charla p');
+    let ahora = 0, foto = 0, viendo = true, encima = false, reloj: gsap.core.Tween | undefined;
+
+    const cambiaFoto = () => {
+      if (fotos.length < 2) return;
+      const vieja = fotos[foto]; foto = (foto + 1) % fotos.length;
+      const nueva = fotos[foto];
+      gsap.set(fotos, { zIndex: 0 }); gsap.set(nueva, { zIndex: 1 }); nueva.classList.add('ya');
+      gsap.fromTo(nueva, { clipPath: 'inset(50% 50% 50% 50% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.1, ease: 'expo.inOut', onComplete: () => { vieja.classList.remove('ya'); nueva.style.clipPath = ''; } });
+    };
+    const ir = (i: number) => {
+      if (i === ahora) return;
+      const sale = palabras[ahora], entra = palabras[i], ancho = giro.offsetWidth;
+      gsap.killTweensOf([giro, ...palabras]); gsap.set(palabras, { clearProps: 'all' });
+      palabras.forEach((p) => p.classList.toggle('ya', p === entra)); fichas.forEach((f, k) => f.classList.toggle('ya', k === i));
+      giro.style.width = ''; const meta = giro.offsetWidth;
+      gsap.fromTo(giro, { width: ancho }, { width: meta, duration: 0.9, ease: 'back.out(1.6)', onComplete: () => { giro.style.width = ''; } });
+      gsap.fromTo(sale, { visibility: 'visible', yPercent: 0 }, { yPercent: -120, duration: 0.45, ease: 'power3.in', onComplete: () => { gsap.set(sale, { clearProps: 'all' }); } });
+      gsap.fromTo(entra, { yPercent: 120 }, { yPercent: 0, duration: 0.8, delay: 0.18, ease: 'back.out(1.5)' });
+      if (i === 0) cambiaFoto();
+      if (i === 2) gsap.fromTo(globos, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.28 });
+      ahora = i;
+    };
+    const siguiente = () => { if (viendo && !encima && !document.hidden) ir((ahora + 1) % palabras.length); reloj = gsap.delayedCall(2.6, siguiente); };
+
+    // Con el ratón o el tabulador sobre una tarjeta, el titular dice eso y se espera.
+    const entra = (e: Event) => { const i = fichas.findIndex((f) => f.contains(e.target as Node)); if (i < 0) { encima = false; return; } encima = true; ir(i); };
+    const fuera = () => { encima = false; };
+    const lista = this.$('ul');
+    const raton = (e: PointerEvent) => { if (e.pointerType === 'mouse') entra(e); };
+    lista.addEventListener('pointerover', raton); lista.addEventListener('pointerleave', fuera); lista.addEventListener('focusin', entra); lista.addEventListener('focusout', fuera);
+    const noVer = alVer(this, (d) => { viendo = d; });
+
+    fichas[0]?.classList.add('ya');
+    gsap.fromTo(giro, { scale: 0.4 }, { scale: 1, duration: 1.3, ease: ELASTICO, clearProps: 'transform' });
+    gsap.fromTo(fichas, { y: 90 }, { y: 0, duration: 1.2, stagger: 0.08, clearProps: 'transform' });
+    reloj = gsap.delayedCall(2.8, siguiente);
+    return () => {
+      reloj?.kill(); noVer(); quitar();
+      lista.removeEventListener('pointerover', raton); lista.removeEventListener('pointerleave', fuera); lista.removeEventListener('focusin', entra); lista.removeEventListener('focusout', fuera);
+      gsap.set([giro, ...palabras, ...fotos, ...globos], { clearProps: 'all' });
+      palabras.forEach((p, i) => p.classList.toggle('ya', !i)); fotos.forEach((f, i) => f.classList.toggle('ya', !i)); fichas.forEach((f) => f.classList.remove('ya'));
+    };
   }
 }
 
@@ -181,87 +239,64 @@ class Relleno extends Pieza {
   }
 }
 
-/**
- * Carrusel en escalera. Cada peldaño es «razón» veces mayor que el anterior, así que al
- * avanzar encajan solos: la posición de la tarjeta u es la suma de las que tiene a la izquierda.
- */
-class Escalera extends Pieza {
+/** Los trabajos: cada cuadro crece al llegar. Con el ratón encima, la web se pone en marcha y un rótulo lo acompaña. */
+class Obras extends Pieza {
   montar({ movil, quieto }: Condiciones) {
     if (quieto) return;
-    const pista = this.$('.pista'), items = this.$$('.peldano'), textos = items.map((i) => i.querySelector('p')!);
-    const n = items.length, est = { pos: 0 };
-    let base = 1, razon = 1.45, x0 = 0, W = 1, vel = 0, ventana = 0, viendo = false, cogida = false, pintado = NaN;
-    const medir = () => {
-      const c = getComputedStyle(this);
-      razon = parseFloat(c.getPropertyValue('--razon')); W = window.innerWidth;
-      base = items[0].offsetWidth / razon; x0 = movil ? W * 0.2 : W * 0.54; pintado = NaN;
-    };
-    const pintar = () => {
-      const pos = est.pos + ventana;
-      if (pos === pintado) return;
-      pintado = pos;
-      items.forEach((el, i) => {
-        let u = (((i - pos) % n) + n) % n; // de 0 a n
-        if (u >= 2) u -= n;
-        const s = razon ** u, x = x0 + (base * (s - 1)) / (razon - 1);
-        const fuera = x > W || x + base * s < 0;
-        el.style.visibility = fuera ? 'hidden' : 'visible';
-        if (fuera) return;
-        el.style.transform = `translateX(${x.toFixed(2)}px) scale(${(s / razon).toFixed(5)})`;
-        el.style.zIndex = String(Math.round(u) + n);
-        textos[i].style.opacity = limitar(movil ? 1 + u * 1.4 : 1.9 + u).toFixed(3);
-      });
-    };
-    const paso = () => { if (!viendo) return; if (!cogida && Math.abs(vel) > 0.0003) { est.pos += vel; vel *= 0.94; } pintar(); };
-    const irA = (meta: number) => { vel = 0; gsap.to(est, { pos: meta, duration: 0.95, ease: 'expo.out', overwrite: true }); };
+    preparar(this);
+    for (const e of this.$$('.escena')) {
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: e, start: 'top 105%', end: movil ? 'top 62%' : 'top 45%', scrub: 0.4 } });
+      tl.fromTo(e, { scale: 0.84, transformOrigin: '50% 0%' }, { scale: 1 }, 0).fromTo(e.querySelector('.alta'), { yPercent: 60 }, { yPercent: 0 }, 0);
+    }
+    if (!window.matchMedia('(hover: hover)').matches) return;
 
-    let xa = 0, recorrido = 0, id = -1;
-    const baja = (e: PointerEvent) => { if (e.button) return; cogida = true; id = e.pointerId; xa = e.clientX; recorrido = 0; vel = 0; gsap.killTweensOf(est); };
+    const ver = this.$('.ver'), x = gsap.quickTo(ver, 'x', { duration: 0.45, ease: 'power3' }), y = gsap.quickTo(ver, 'y', { duration: 0.45, ease: 'power3' });
+    let en: HTMLElement | null = null;
+    const video = (e: HTMLElement | null) => e?.querySelector<HTMLVideoElement>('video');
+    const cambia = (e: HTMLElement | null) => {
+      if (e === en) return;
+      video(en)?.pause(); en = e; ver.classList.toggle('fuera', !!e);
+      const v = video(e);
+      if (v) { cargar(v, false); v.play().catch(() => {}); }
+    };
     const mueve = (e: PointerEvent) => {
-      if (!cogida || e.pointerId !== id) return;
-      const d = e.clientX - xa; xa = e.clientX; recorrido += Math.abs(d);
-      if (recorrido > 6 && !pista.hasPointerCapture(id)) { pista.setPointerCapture(id); pista.classList.add('cogida'); }
-      vel = -d / (base * 0.85); est.pos += vel;
+      if (e.pointerType !== 'mouse') return;
+      const escena = (e.target as Element).closest<HTMLElement>('.escena');
+      if (escena && !en) gsap.set(ver, { x: e.clientX, y: e.clientY });
+      x(e.clientX); y(e.clientY); cambia(escena);
     };
-    const suelta = () => { cogida = false; pista.classList.remove('cogida'); vel = limitar(vel, -0.09, 0.09); };
-    const pulsa = (e: MouseEvent) => { if (recorrido > 6) { e.preventDefault(); e.stopPropagation(); recorrido = 0; } };
-    const enfoca = (e: FocusEvent) => {
-      const i = items.indexOf(e.target as HTMLElement);
-      if (i < 0 || !(e.target as HTMLElement).matches(':focus-visible')) return;
-      const u = ((((i - est.pos - ventana) % n) + n + n / 2) % n) - n / 2;
-      irA(est.pos + u);
-    };
-    const boton = (e: Event) => { const b = (e.target as Element).closest<HTMLElement>('[data-paso]'); if (b) irA(Math.round(est.pos + ventana + Number(b.dataset.paso)) - ventana); };
-    const de: [HTMLElement | Window, string, (e: never) => void, boolean?][] = [[pista, 'pointerdown', baja], [window, 'pointermove', mueve], [window, 'pointerup', suelta], [window, 'pointercancel', suelta], [pista, 'click', pulsa, true], [pista, 'focusin', enfoca], [this, 'click', boton]];
-    for (const [t, ev, f, c] of de) t.addEventListener(ev, f as EventListener, c);
-
-    medir(); preparar(this);
-    // Al bajar la página, la escalera avanza: cada web crece un peldaño y pico.
-    const st = ScrollTrigger.create({ trigger: pista, start: 'top bottom', end: 'bottom top', onRefresh: (s) => { medir(); ventana = mezcla(1.3, -1.3, s.progress); pintar(); }, onUpdate: (s) => { ventana = mezcla(1.3, -1.3, s.progress); } });
-    const noVer = alVer(pista, (d) => { viendo = d; });
-    pintar();
-    gsap.ticker.add(paso);
-    return () => {
-      gsap.ticker.remove(paso); gsap.killTweensOf(est); st.kill(); noVer();
-      for (const [t, ev, f, c] of de) t.removeEventListener(ev, f as EventListener, c);
-      for (const e of [...items, ...textos]) e.removeAttribute('style');
-    };
+    const sale = () => cambia(null);
+    // Al bajar con la rueda el ratón no se mueve, pero la ficha de debajo sí.
+    const alBajar = () => { if (en && !en.matches(':hover')) cambia(null); };
+    this.addEventListener('pointermove', mueve); this.addEventListener('pointerleave', sale); window.addEventListener('scroll', alBajar, { passive: true });
+    return () => { sale(); this.removeEventListener('pointermove', mueve); this.removeEventListener('pointerleave', sale); window.removeEventListener('scroll', alBajar); };
   }
 }
 
-/** Filas del listado: llegan un poco encogidas y crecen a su sitio. */
-class Lista extends Pieza {
+/** La página con todos los trabajos: los botones de arriba dejan solo las webs o solo los programas. */
+class Todo extends Pieza {
   montar({ quieto }: Condiciones) {
-    if (quieto) return;
-    preparar(this);
-    for (const li of this.$$('li')) gsap.fromTo(li, { scale: 0.86, y: 60 }, { scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: li, start: 'top 105%', end: 'top 74%', scrub: 0.4 } });
+    const botones = this.$$<HTMLButtonElement>('[data-filtro]'), fichas = this.$$('li[data-clase]');
+    if (!quieto) gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.3, stagger: 0.09, delay: 0.1, clearProps: 'transform' });
+    const pulsa = (e: Event) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      for (const o of botones) o.setAttribute('aria-pressed', String(o === b));
+      const quedan = fichas.filter((f) => { const si = !b.dataset.filtro || f.dataset.clase === b.dataset.filtro; f.hidden = !si; return si; });
+      const arriba = this.$('ul').getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.2;
+      if (window.scrollY > arriba) lenis.scrollTo(arriba, { immediate: true, force: true });
+      lenis.resize(); ScrollTrigger.refresh();
+      if (!quieto) gsap.fromTo(quedan, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.05, overwrite: true, clearProps: 'all' });
+    };
+    botones.forEach((b) => b.addEventListener('click', pulsa));
+    return () => botones.forEach((b) => b.removeEventListener('click', pulsa));
   }
 }
 
 /** Programas: el bloque crece al llegar, la tableta le sigue y el teléfono salta el último. */
 class Programas extends Pieza {
   montar({ movil, quieto }: Condiciones) {
-    const quitar = this.$$<HTMLVideoElement>('video').map((v) => cuidarVideo(v, false, quieto));
+    const quitar = this.$$<HTMLVideoElement>('video').map((v) => cuidarVideo(v, movil, quieto));
     if (!quieto) {
       preparar(this);
       gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.09, scrollTrigger: { trigger: this, start: 'top 84%' } });
@@ -397,7 +432,7 @@ class Oficios extends Pieza {
 /** Tres bolas que se inflan, cada una mayor que la anterior, y el dibujo que se traza solo. */
 class Proceso extends Pieza {
   montar({ movil, quieto }: Condiciones) {
-    const parar = cuidarVideo(this.$<HTMLVideoElement>('video'), false, quieto);
+    const parar = cuidarVideo(this.$<HTMLVideoElement>('video'), movil, quieto);
     if (quieto) return parar;
     preparar(this);
     const bolas = this.$$('[data-bola]'), trazos = this.$$<SVGPathElement>('[data-trazo] path');
@@ -416,10 +451,27 @@ class Proceso extends Pieza {
   }
 }
 
+/** Precio: la palabra «cerrado» llega abierta y se cierra. Las respuestas se abren de una en una. */
+class Precio extends Pieza {
+  montar({ quieto }: Condiciones) {
+    // Al abrir una respuesta, lo de debajo se mueve: hay que volver a medir.
+    let luego = 0;
+    const mide = () => { window.clearTimeout(luego); luego = window.setTimeout(() => ScrollTrigger.refresh(), 700); };
+    const dudas = this.$$('details');
+    dudas.forEach((d) => d.addEventListener('toggle', mide));
+    if (!quieto) {
+      const cierra = this.$('.cierra'), letras = this.$$('.l'), medio = (letras.length - 1) / 2;
+      gsap.fromTo(letras, { x: (i) => `${(i - medio) * 0.42}em`, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, ease: 'elastic.out(1, 0.75)', scrollTrigger: { trigger: this.$('h2'), start: 'top 78%' }, onComplete: () => { gsap.set(letras, { clearProps: 'transform,opacity' }); delete cierra.dataset.ocupada; } });
+      for (const f of this.$$('[data-sube]')) gsap.fromTo(f, { opacity: 0, y: 34 }, { opacity: 1, y: 0, scrollTrigger: { trigger: f, start: 'top 94%' } });
+    }
+    return () => { window.clearTimeout(luego); dudas.forEach((d) => d.removeEventListener('toggle', mide)); };
+  }
+}
+
 /** Cierre: manchas de verde que respiran y se apartan del ratón. */
 class Manchas extends Pieza {
   montar({ quieto }: Condiciones) {
-    const quitar = manchas(this.$<HTMLCanvasElement>('canvas'), this, quieto);
+    const quitar = manchasAlLlegar(this.$<HTMLCanvasElement>('canvas'), this, quieto);
     if (!quieto) {
       gsap.fromTo(this, { scale: 0.82 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: this, start: 'top 100%', end: 'top 45%', scrub: 0.4 } });
       gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.1, scrollTrigger: { trigger: this, start: 'top 60%' } });
@@ -516,17 +568,35 @@ class Sube extends Pieza {
   }
 }
 
+/** La lista de servicios: cada raya crece de lado a lado y su nombre crece con ella. */
+class Servicios extends Pieza {
+  montar({ quieto }: Condiciones) {
+    if (quieto) return;
+    gsap.fromTo(this.$$('[data-sube]'), { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.3, stagger: 0.09, scrollTrigger: { trigger: this, start: 'top 88%' } });
+    for (const fila of this.$$('ol > li')) {
+      gsap.timeline({ scrollTrigger: { trigger: fila, start: 'top 90%' } })
+        .fromTo(fila, { '--l': 0 }, { '--l': 1, duration: 1.3, ease: 'expo.out' }, 0)
+        .fromTo(fila.querySelector('.que'), { scale: 0.7, opacity: 0, transformOrigin: '0 60%' }, { scale: 1, opacity: 1, duration: 1.1, ease: 'back.out(1.4)', clearProps: 'transform' }, 0.05)
+        .fromTo(fila.querySelectorAll('ul li'), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.04, clearProps: 'transform' }, 0.25)
+        .fromTo(fila.querySelector('i'), { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(1.6)', clearProps: 'transform' }, 0.35);
+    }
+  }
+}
+
+definir('p-inicio', Inicio);
+definir('p-servicios', Servicios);
 definir('p-lanzamiento', Lanzamiento);
 definir('p-crece', Crece);
 definir('p-relleno', Relleno);
-definir('p-escalera', Escalera);
-definir('p-lista', Lista);
+definir('p-obras', Obras);
+definir('p-todo', Todo);
 definir('p-programas', Programas);
 definir('p-pantallas', Pantallas);
 definir('p-escaparate', Escaparate);
 definir('p-anuncio', Anuncio);
 definir('p-oficios', Oficios);
 definir('p-proceso', Proceso);
+definir('p-precio', Precio);
 definir('p-manchas', Manchas);
 definir('p-idea-mia', IdeaMia);
 definir('p-firma', Firma);

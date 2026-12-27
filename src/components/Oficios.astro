@@ -32,7 +32,7 @@ const charla = [
 <p-oficios id="que-hago">
   <div class="fijo">
     {escenas.map((e, i) => (
-      <article class:list={['escena', e.id]}>
+      <article class:list={['escena', e.id]} id={`hago-${e.id}`}>
         <div class="texto">
           <div class="dicen">
             {i ? <p class="titulo t2 eco" aria-hidden="true">¿Te suena?</p> : <h2 class="titulo t2">¿Te suena?</h2>}

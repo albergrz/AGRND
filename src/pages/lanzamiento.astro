@@ -1,0 +1,15 @@
+---
+/** Lo próximo que sale, con su teaser y el hueco para dejar el correo. Cambia solo con `lanzamiento`, en ajustes.ts. */
+import Base from '../layouts/Base.astro';
+import Lanzamiento from '../components/Lanzamiento.astro';
+import Pie from '../components/Pie.astro';
+import { lanzamiento, marca } from '../ajustes';
+
+if (!lanzamiento) return Astro.redirect('/');
+---
+<Base titulo={`${lanzamiento.nombre}. ${marca.nombre}`} descripcion={lanzamiento.frase}>
+  <Lanzamiento lanza={lanzamiento} />
+  <div class="aire"></div>
+  <Pie />
+</Base>
+<style>.aire { height: clamp(6rem, 18svh, 11rem); }</style>
