@@ -84,7 +84,7 @@ export const lanzamiento: Lanzamiento | null = {
 };
 
 /** Los trabajos destacados de la portada, en este orden. Todos están en /trabajos. */
-export const enPortada = ['nike', 'deriva', '911', 'hilafino'];
+export const enPortada = ['nike', 'deriva', 'canto', 'hilafino'];
 
 /** Lo que se pregunta cualquiera antes de escribir. */
 export const precio = {
