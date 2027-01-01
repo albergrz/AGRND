@@ -1,6 +1,6 @@
 ---
 nombre: Zitti
-orden: 10
+orden: 11
 tipo: Restaurante italiano
 frase: Cuando llega el plato, se calla toda la mesa. Aquí hay un botón que hace lo mismo con la web.
 fecha: 2026-12
