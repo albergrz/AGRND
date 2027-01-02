@@ -1,6 +1,6 @@
 ---
 nombre: Aplomo
-orden: 10
+orden: 12
 tipo: Reformas
 frase: Una plomada cruza la misma habitación, desde la ruina hasta el día de las llaves.
 fecha: 2026-12

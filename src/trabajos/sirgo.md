@@ -1,6 +1,6 @@
 ---
 nombre: Sirgo
-orden: 9
+orden: 11
 tipo: Ropa y accesorios de seda
 frase: Una tela que se retuerce hasta ser cordón y un pañuelo que se pliega solo.
 fecha: 2026-12
